@@ -1,0 +1,20 @@
+{
+  "name": "Meine Muttersprache – Kurdisch, Türkisch, Persisch & Arabisch",
+  "short_name": "Muttersprache",
+  "description": "Herkunftssprachlicher Unterricht: Kurdisch (Kurmancî), Türkisch, Persisch und Arabisch – Klasse 1 bis 10.",
+  "lang": "ku",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#EEF2E6",
+  "theme_color": "#B9481A",
+  "categories": ["education", "kids"],
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable"},
+    {"src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

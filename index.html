@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Meine Muttersprache</title>
+<meta name="description" content="Herkunftssprachlicher Unterricht: Kurdisch (Kurmancî), Türkisch, Persisch und Arabisch lernen – Klasse 1 bis 10.">
+<meta name="theme-color" content="#B9481A">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<script>
+/* remembered language → open it directly; "?ziman" shows the choice again; old #links go to Kurdish */
+(function(){var q=location.search.indexOf('ziman')>=0,h=location.hash,l=null;
+ try{l=localStorage.getItem('mm-lang');}catch(e){}
+ if(h&&!q){location.replace('kurdi.html'+h);return;}
+ if(l&&!q){location.replace(l==='tr'?'turkce.html':l==='fa'?'farsi.html':l==='ar'?'arabi.html':'kurdi.html');}})();
+</script>
+<style>
+@font-face{font-family:'Baloo 2';font-weight:800;font-display:swap;src:url(fonts/baloo-2-latin-800-normal.woff2) format('woff2')}
+@font-face{font-family:'Baloo 2';font-weight:800;font-display:swap;src:url(fonts/baloo-2-latin-ext-800-normal.woff2) format('woff2');unicode-range:U+0100-02AF}
+@font-face{font-family:'Nunito';font-weight:700;font-display:swap;src:url(fonts/nunito-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Vazirmatn';font-weight:700;font-display:swap;src:url(fonts/vazirmatn-arabic-700-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+200C-200F,U+FB50-FDFF,U+FE70-FEFF}
+@font-face{font-family:'Nunito';font-weight:700;font-display:swap;src:url(fonts/nunito-latin-ext-700-normal.woff2) format('woff2');unicode-range:U+0100-02AF}
+:root{--bg:#EEF2E6;--surface:#FFFFFF;--ink:#22301F;--muted:#56634F;--line:#D5DDCB;--accent:#B9481A;--t1:#FBE7C6;--t2:#E2EDD3;--t3:#E3E7F4;--t4:#F6E0DA;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141C16;--surface:#1F2A21;--ink:#EEF2E6;--muted:#A9B6A3;--line:#33422F;--accent:#F08A55;--t1:#3A2F1C;--t2:#24331F;--t3:#262B3D;--t4:#3B2724;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#141C16;--surface:#1F2A21;--ink:#EEF2E6;--muted:#A9B6A3;--line:#33422F;--accent:#F08A55;--t1:#3A2F1C;--t2:#24331F;--t3:#262B3D;--t4:#3B2724;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 'Nunito','Vazirmatn','Segoe UI',system-ui,sans-serif}
+main{max-width:520px;margin:0 auto;padding:max(24px,env(safe-area-inset-top)) 16px 40px;display:flex;flex-direction:column;gap:18px;min-height:90vh;justify-content:center}
+h1{font-family:'Baloo 2','Trebuchet MS',sans-serif;font-weight:800;font-size:clamp(34px,9vw,46px);line-height:1.05;margin:0;color:var(--accent)}
+.de{color:var(--muted);font-size:15px}
+.lang{box-sizing:border-box;display:flex;align-items:center;gap:16px;width:100%;text-align:left;border:0;border-radius:24px;padding:18px;min-height:96px;cursor:pointer;color:var(--ink);font:inherit;text-decoration:none}
+.lang:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.lang .big{font-family:'Baloo 2','Trebuchet MS',sans-serif;font-weight:800;font-size:30px;line-height:1}
+.lang .ab{width:64px;height:64px;border-radius:18px;background:var(--surface);display:flex;align-items:center;justify-content:center;font-family:'Baloo 2',sans-serif;font-weight:800;font-size:28px;color:var(--accent);flex-shrink:0}
+.k{background:var(--t1)}.t{background:var(--t2)}.f{background:var(--t3)}.a{background:var(--t4)}
+.lang .de[dir=rtl]{font-family:'Vazirmatn',sans-serif;font-size:17px}
+.foot{text-align:center;font-size:13px}.foot a{color:var(--muted)}
+</style>
+</head>
+<body>
+<main>
+ <div><h1>Meine Muttersprache</h1><div class="de">Herkunftssprachlicher Unterricht · Klasse 1–10<br>Wähle deine Sprache</div></div>
+ <a class="lang k" href="kurdi.html" data-l="ku"><span class="ab">Kû</span><span><span class="big">Kurdisch</span><br><span class="de">Kurdî · Kurmancî</span></span></a>
+ <a class="lang t" href="turkce.html" data-l="tr"><span class="ab">Tü</span><span><span class="big">Türkisch</span><br><span class="de">Türkçe</span></span></a>
+ <a class="lang f" href="farsi.html" data-l="fa"><span class="ab">Fa</span><span><span class="big">Persisch</span><br><span class="de" dir="rtl">فارسی</span></span></a>
+ <a class="lang a" href="arabi.html" data-l="ar"><span class="ab">Ar</span><span><span class="big">Arabisch</span><br><span class="de" dir="rtl">العربية</span></span></a>
+ <p class="foot"><a href="privacy.html">Datenschutz</a></p>
+</main>
+<script>
+document.querySelectorAll('[data-l]').forEach(function(a){a.addEventListener('click',function(){try{localStorage.setItem('mm-lang',a.dataset.l);}catch(e){}});});
+if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}
+</script>
+</body>
+</html>
