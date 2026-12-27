@@ -1,0 +1,4 @@
+# Statik site: derleme adımı yok, dosyalar olduğu gibi yayınlanır.
+[build]
+  publish = "."
+  command = ""
