@@ -129,7 +129,8 @@ function msg(el,text,kind){el.innerHTML=text?'<div class="msg '+(kind||'err')+'"
 async function busy(btn,fn){btn.disabled=true;try{await fn();}finally{btn.disabled=false;}}
 function themeOf(lang,n){return (CAT[lang]&&CAT[lang].t.find(t=>t[0]===+n))||null;}
 function gameName(lang,id){const g=CAT[lang]&&CAT[lang].g[id];return g?g[0]+' '+g[1]:id;}
-function taskLabel(a,lang){const t=themeOf(lang,a.theme);return (t?t[0]+'. '+t[3]:'Thema '+a.theme)+' · Klasse '+String(a.level||'').replace('p','')+' · '+gameName(lang,a.game);}
+function itemLabel(i,lang){const t=themeOf(lang,i.theme);return (t?t[0]+'. '+t[3]:'Thema '+i.theme)+' · Kl. '+String(i.level||'').replace('p','')+' · '+gameName(lang,i.game);}
+function gradeSel(attr,v){return '<select '+attr+' style="min-height:36px;padding:4px 8px;width:auto"><option value="">–</option>'+LEVELS.map((l,i)=>'<option value="'+(i+1)+'"'+(v===i+1?' selected':'')+'>'+(i+1)+'</option>').join('')+'</select>';}
 function note(id){return store.get('mm-note-'+id,'');}
 function fmtDate(d){if(!d)return '';const x=new Date(d+'T12:00:00');return x.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric'});}
 function header(title,back){
@@ -211,11 +212,11 @@ async function viewClass(id,tab){
   const [c]=await api('classes?id=eq.'+id+'&select=id,name,language');
   if(!c){viewClasses();return;}
   const [st,as]=await Promise.all([
-   api('students?class_id=eq.'+id+'&select=id,username,seat_no,active&order=seat_no.asc'),
-   api('assignments?class_id=eq.'+id+'&select=id,title,theme,game,level,due_date,created_at&order=created_at.desc')]);
+   api('students?class_id=eq.'+id+'&select=id,username,seat_no,active,grade&order=seat_no.asc'),
+   api('assignments?class_id=eq.'+id+'&select=id,title,due_date,student_ids,created_at,items:assignment_items(theme,level,game,position)&order=created_at.desc')]);
   let rs=[];
-  if(st.length){rs=await api('results?select=student_id,assignment_id,score,max_score,created_at&student_id=in.('+st.map(s=>s.id).join(',')+')&order=created_at.desc&limit=5000');}
-  C={c,st,as,rs};
+  if(st.length){rs=await api('results?select=student_id,assignment_id,theme,level,game,score,max_score,created_at&student_id=in.('+st.map(s=>s.id).join(',')+')&order=created_at.desc&limit=5000');}
+  as.forEach(a=>a.items.sort((x,y)=>x.position-y.position));C={c,st,as,rs};
  }catch(err){app.innerHTML=header('Klasse',viewClasses)+'<div class="msg err">'+esc(err.message)+'</div>';wireHeader(viewClasses);return;}
  renderClass();
 }
@@ -230,16 +231,17 @@ function renderClass(){
 function tabStudents(){
  const {c,st}=C,el=$('tab'),m=$('m');
  el.innerHTML='<div class="card stack noprint"><h2>Zugangscodes erstellen</h2><p class="muted" style="margin:0">Jedes Kind bekommt einen Benutzernamen und ein Passwort (oder scannt den QR-Code). Es werden <b>keine Namen</b> gespeichert. Die Passwörter werden <b>nur einmal</b> angezeigt – drucke die Karten gleich aus.</p>'+
- '<form id="f" class="row" style="align-items:flex-end"><label style="width:140px">Anzahl<input id="n" type="number" min="1" max="40" value="'+(st.length?1:10)+'" required></label><button id="mk" type="submit">Codes erstellen</button></form></div>'+
- (st.length?'<div class="card"><div class="scroll"><table><thead><tr><th>Platz</th><th>Benutzername</th><th>Notiz <span style="text-transform:none">(nur auf diesem Gerät)</span></th><th></th></tr></thead><tbody>'+
-  st.map(s=>'<tr><td>'+s.seat_no+'</td><td><code>'+esc(s.username)+'</code></td><td><input class="note-in" data-note="'+s.id+'" value="'+esc(note(s.id))+'" maxlength="40" placeholder="z. B. Vorname" aria-label="Notiz für Platz '+s.seat_no+'"></td>'+
+ '<form id="f" class="row" style="align-items:flex-end"><label style="width:120px">Anzahl<input id="n" type="number" min="1" max="40" value="'+(st.length?1:10)+'" required></label><label style="width:150px">Klassenstufe <span class="de">optional</span>'+gradeSel('id="ng"',null)+'</label><button id="mk" type="submit">Codes erstellen</button></form></div>'+
+ (st.length?'<div class="card"><div class="scroll"><table><thead><tr><th>Platz</th><th>Benutzername</th><th>Stufe</th><th>Notiz <span style="text-transform:none">(nur auf diesem Gerät)</span></th><th></th></tr></thead><tbody>'+
+  st.map(s=>'<tr><td>'+s.seat_no+'</td><td><code>'+esc(s.username)+'</code></td><td>'+gradeSel('data-grade="'+s.id+'" aria-label="Klassenstufe Platz '+s.seat_no+'"',s.grade)+'</td><td><input class="note-in" data-note="'+s.id+'" value="'+esc(note(s.id))+'" maxlength="40" placeholder="z. B. Vorname" aria-label="Notiz für Platz '+s.seat_no+'"></td>'+
    '<td class="row" style="justify-content:flex-end"><button class="ghost sm" data-reset="'+s.id+'" type="button">Neues Passwort</button><button class="danger sm" data-del="'+s.id+'" type="button">Löschen</button></td></tr>').join('')+
-  '</tbody></table></div><p class="muted">Die Notiz (z. B. ein Vorname) bleibt nur in diesem Browser und wird nicht hochgeladen.</p></div>':'<p class="muted">Noch keine Zugangscodes.</p>');
+  '</tbody></table></div><p class="muted"><b>Stufe:</b> In gemischten Gruppen trägst du hier die Klassenstufe jedes Kindes ein. Dann kannst du Aufgaben z. B. nur „Klasse 2“ geben.<br>Die Notiz (z. B. ein Vorname) bleibt nur in diesem Browser und wird nicht hochgeladen.</p></div>':'<p class="muted">Noch keine Zugangscodes.</p>');
  $('f').onsubmit=e=>{e.preventDefault();busy($('mk'),async()=>{
-  try{const rows=await rpc('create_students',{p_class:c.id,p_count:+$('n').value});C.st=C.st.concat(rows.map(r=>({id:r.student_id,username:r.username,seat_no:r.seat_no,active:true})));viewCards(rows);}
+  try{const rows=await rpc('create_students',{p_class:c.id,p_count:+$('n').value});const g=+$('ng').value||null;if(g)await api('students?id=in.('+rows.map(r=>r.student_id).join(',')+')',{method:'PATCH',body:{grade:g}});viewCards(rows);}
   catch(err){msg(m,err.message);}
  });};
  el.querySelectorAll('[data-note]').forEach(i=>i.oninput=()=>store.set('mm-note-'+i.dataset.note,i.value.trim()));
+ el.querySelectorAll('[data-grade]').forEach(sel=>sel.onchange=async()=>{const s=st.find(x=>x.id===sel.dataset.grade);const g=+sel.value||null;try{await api('students?id=eq.'+s.id,{method:'PATCH',body:{grade:g}});s.grade=g;msg(m,'Gespeichert: Platz '+s.seat_no+' → '+(g?'Klasse '+g:'ohne Stufe'),'ok');}catch(err){msg(m,err.message);}});
  el.querySelectorAll('[data-reset]').forEach(b=>b.onclick=()=>busy(b,async()=>{
   const s=st.find(x=>x.id===b.dataset.reset);
   if(!confirm('Neues Passwort für Platz '+s.seat_no+' ('+s.username+')? Das alte Passwort funktioniert dann nicht mehr.'))return;
@@ -262,26 +264,71 @@ function viewCards(rows){
  $('pr').onclick=()=>print();
  $('back').onclick=()=>{if(confirm('Hast du die Karten gedruckt? Die Passwörter werden danach nicht mehr angezeigt.'))viewClass(c.id,'students');};
 }
+/* ---------- Aufgaben ---------- */
+let DRAFT=null;
+function targetIds(a){return a.student_ids?a.student_ids:C.st.map(s=>s.id);}
+function targetLabel(a){
+ if(!a.student_ids)return 'Ganze Klasse';
+ const ss=C.st.filter(s=>a.student_ids.includes(s.id));
+ const gs=[...new Set(ss.map(s=>s.grade))];
+ if(gs.length===1&&gs[0]&&C.st.filter(s=>s.grade===gs[0]).length===ss.length)return 'Klasse '+gs[0]+' ('+ss.length+')';
+ return ss.length+' ausgewählte Kinder';
+}
+function itemBest(sid,a,i){let b;C.rs.forEach(r=>{if(r.student_id===sid&&r.assignment_id===a.id&&r.theme===i.theme&&r.level===i.level&&r.game===i.game){const p=r.score/r.max_score;if(b===undefined||p>b)b=p;}});return b;}
+function stuState(sid,a){const ps=a.items.map(i=>itemBest(sid,a,i)).filter(p=>p!==undefined);return {done:ps.length,n:a.items.length,avg:ps.length?ps.reduce((x,y)=>x+y,0)/ps.length:undefined};}
 function tabTasks(){
- const {c,as}=C,el=$('tab'),m=$('m'),L=c.language,T=CAT[L].t;
- el.innerHTML='<div class="card stack noprint"><h2>Neue Aufgabe</h2><form id="f" class="stack">'+
- '<div class="row"><label style="flex:2;min-width:220px">Thema<select id="th">'+T.map(t=>'<option value="'+t[0]+'">'+t[0]+'. '+esc(t[3])+' · '+esc(t[2])+'</option>').join('')+'</select></label>'+
- '<label style="flex:1;min-width:110px">Klassenstufe<select id="lv">'+LEVELS.map(l=>'<option value="'+l+'"'+(l==='p3'?' selected':'')+'>Klasse '+l.slice(1)+'</option>').join('')+'</select></label></div>'+
- '<label>Übung<select id="gm"></select></label>'+
- '<div class="row"><label style="flex:2;min-width:200px">Titel <span class="de">optional</span><input id="tt" maxlength="120" placeholder="wird automatisch ausgefüllt"></label>'+
- '<label style="flex:1;min-width:160px">Bis wann? <span class="de">optional</span><input id="dd" type="date"></label></div>'+
- '<button id="add" type="submit">Aufgabe geben</button></form></div>'+
- (as.length?'<div class="list">'+as.map(a=>{const done=new Set(C.rs.filter(r=>r.assignment_id===a.id).map(r=>r.student_id)).size;
-  return '<div class="item"><span class="grow"><b>'+esc(a.title)+'</b><br><span class="muted">'+esc(taskLabel(a,L))+(a.due_date?' · bis '+fmtDate(a.due_date):'')+'</span></span><span class="badge">'+done+' / '+C.st.length+' erledigt</span><button class="danger sm" data-del="'+a.id+'" type="button">Löschen</button></div>';}).join('')+'</div>':'<p class="muted">Noch keine Aufgaben.</p>');
+ const {c,as,st}=C,el=$('tab'),m=$('m'),L=c.language,T=CAT[L].t;
+ if(!DRAFT||DRAFT.cid!==c.id)DRAFT={cid:c.id,items:[],mode:'all',grade:null,pick:new Set()};
+ const D=DRAFT;
+ const grades=[...new Set(st.map(s=>s.grade).filter(Boolean))].sort((x,y)=>x-y);
+ const defLv=D.mode==='grade'&&D.grade?'p'+D.grade:(grades.length===1?'p'+grades[0]:'p3');
+ const chip=(val,label,on)=>'<button type="button" class="'+(on?'':'ghost ')+'sm" data-mode="'+val+'">'+label+'</button>';
+ el.innerHTML='<div class="card stack noprint"><h2>Neue Aufgabe</h2>'+
+ '<div><b>1. Für wen?</b></div><div class="row">'+chip('all','Ganze Klasse ('+st.length+')',D.mode==='all')+
+  grades.map(g=>chip('g'+g,'Klasse '+g+' ('+st.filter(s=>s.grade===g).length+')',D.mode==='grade'&&D.grade===g)).join('')+
+  chip('pick','Einzeln auswählen',D.mode==='pick')+'</div>'+
+ (D.mode==='pick'?'<div class="row" style="gap:6px">'+st.map(s=>'<label style="flex-direction:row;align-items:center;gap:6px;font-weight:600;border:1px solid var(--line);border-radius:10px;padding:4px 10px"><input type="checkbox" data-pick="'+s.id+'" style="width:auto;min-height:0"'+(D.pick.has(s.id)?' checked':'')+'> '+s.seat_no+(note(s.id)?' '+esc(note(s.id)):' '+esc(s.username))+(s.grade?' <span class="badge">Kl. '+s.grade+'</span>':'')+'</label>').join('')+'</div>':'')+
+ (!grades.length&&st.length?'<div class="muted">Tipp: Trage bei „Schüler:innen“ die Klassenstufe der Kinder ein, dann erscheinen hier Knöpfe wie „Klasse 2“.</div>':'')+
+ '<div style="margin-top:6px"><b>2. Übungen</b> <span class="muted">– du kannst mehrere Übungen, auch aus verschiedenen Themen und Stufen, hinzufügen</span></div>'+
+ '<div class="row"><label style="flex:2;min-width:220px">Thema<select id="th">'+T.map(t=>'<option value="'+t[0]+'"'+(D.th===t[0]?' selected':'')+'>'+t[0]+'. '+esc(t[3])+' · '+esc(t[2])+'</option>').join('')+'</select></label>'+
+ '<label style="flex:1;min-width:110px">Stufe<select id="lv">'+LEVELS.map(l=>'<option value="'+l+'"'+(l===(D.lv||defLv)?' selected':'')+'>Klasse '+l.slice(1)+'</option>').join('')+'</select></label></div>'+
+ '<div id="gms" class="row" style="gap:6px"></div><div><button class="ghost" id="addit" type="button">+ Ausgewählte Übungen hinzufügen</button></div>'+
+ '<div id="basket"></div>'+
+ '<div style="margin-top:6px"><b>3. Name und Termin</b></div>'+
+ '<div class="row"><label style="flex:2;min-width:200px">Name der Aufgabe <span class="de">optional – so sehen die Kinder die Aufgabe. Leer = Name des Themas.</span><input id="tt" maxlength="120" value="'+esc(D.title||'')+'" placeholder="z. B. Hausaufgabe bis Montag"></label>'+
+ '<label style="flex:1;min-width:160px">Bis wann? <span class="de">optional</span><input id="dd" type="date" value="'+esc(D.due||'')+'"></label></div>'+
+ '<button id="add" type="button">Aufgabe geben</button></div>'+
+ (as.length?'<h2 style="margin-top:18px">Gegebene Aufgaben</h2><div class="list">'+as.map(a=>{const ids=targetIds(a);const done=ids.filter(id=>{const x=stuState(id,a);return x.n&&x.done===x.n;}).length;
+  return '<div class="item" style="align-items:flex-start"><span class="grow"><b>'+esc(a.title)+'</b><br><span class="muted">'+esc(targetLabel(a))+(a.due_date?' · bis '+fmtDate(a.due_date):'')+'</span>'+
+   '<div class="muted" style="margin-top:4px">'+a.items.map(i=>'• '+esc(itemLabel(i,L))).join('<br>')+'</div></span><span class="badge">'+done+' / '+ids.length+' fertig</span><button class="danger sm" data-del="'+a.id+'" type="button">Löschen</button></div>';}).join('')+'</div>':'<p class="muted">Noch keine Aufgaben.</p>');
+ const keep=()=>{D.th=+$('th').value;D.lv=$('lv').value;D.title=$('tt').value;D.due=$('dd').value;};
  const fill=()=>{const t=T.find(x=>x[0]===+$('th').value),ids=(t[4][$('lv').value]||'').split(' ').filter(Boolean);
-  $('gm').innerHTML=ids.length?ids.map(id=>'<option value="'+id+'">'+esc(gameName(L,id))+'</option>').join(''):'<option value="">– keine Übung für diese Stufe –</option>';};
- $('th').onchange=fill;$('lv').onchange=fill;fill();
- $('f').onsubmit=e=>{e.preventDefault();busy($('add'),async()=>{
-  if(!$('gm').value){msg(m,'Bitte eine Übung wählen.');return;}
-  const t=T.find(x=>x[0]===+$('th').value);
-  const body={class_id:c.id,theme:+$('th').value,level:$('lv').value,game:$('gm').value,title:$('tt').value.trim()||(t[3]+' – '+CAT[L].g[$('gm').value][1]),due_date:$('dd').value||null};
-  try{await api('assignments',{method:'POST',body});viewClass(c.id,'tasks');}catch(err){msg(m,err.message);}
- });};
+  $('gms').innerHTML=ids.length?ids.map(id=>'<label style="flex-direction:row;align-items:center;gap:6px;font-weight:600;border:1px solid var(--line);border-radius:10px;padding:6px 10px"><input type="checkbox" data-g="'+id+'" style="width:auto;min-height:0"> '+esc(gameName(L,id))+'</label>').join(''):'<span class="muted">Für diese Stufe gibt es hier keine Übung.</span>';};
+ const basket=()=>{$('basket').innerHTML=D.items.length?'<div class="list">'+D.items.map((i,k)=>'<div class="item" style="padding:8px 12px"><span class="grow">'+(k+1)+'. '+esc(itemLabel(i,L))+'</span><button class="ghost sm" data-rm="'+k+'" type="button" aria-label="Entfernen">✕</button></div>').join('')+'</div>':'<div class="muted">Noch keine Übung ausgewählt.</div>';
+  $('basket').querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{D.items.splice(+b.dataset.rm,1);basket();});
+  $('add').textContent='Aufgabe geben'+(D.items.length?' ('+D.items.length+' Übung'+(D.items.length>1?'en':'')+')':'');};
+ $('th').onchange=()=>{keep();fill();};$('lv').onchange=()=>{keep();fill();};fill();basket();
+ el.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{keep();const v=b.dataset.mode;
+  if(v==='all'){D.mode='all';}else if(v==='pick'){D.mode='pick';}else{D.mode='grade';D.grade=+v.slice(1);D.lv='p'+D.grade;}tabTasks();});
+ el.querySelectorAll('[data-pick]').forEach(i=>i.onchange=()=>{if(i.checked)D.pick.add(i.dataset.pick);else D.pick.delete(i.dataset.pick);});
+ $('addit').onclick=()=>{const th=+$('th').value,lv=$('lv').value;let n=0;
+  $('gms').querySelectorAll('[data-g]:checked').forEach(x=>{if(!D.items.some(i=>i.theme===th&&i.level===lv&&i.game===x.dataset.g)){D.items.push({theme:th,level:lv,game:x.dataset.g});n++;}x.checked=false;});
+  if(!n)msg(m,'Bitte zuerst eine oder mehrere Übungen ankreuzen.','info');else msg(m,'');basket();};
+ $('add').onclick=()=>busy($('add'),async()=>{
+  keep();
+  if(!D.items.length){msg(m,'Bitte mindestens eine Übung hinzufügen (Schritt 2).');return;}
+  let ids=null;
+  if(D.mode==='grade')ids=st.filter(s=>s.grade===D.grade).map(s=>s.id);
+  if(D.mode==='pick')ids=[...D.pick];
+  if(ids&&!ids.length){msg(m,'Bitte mindestens ein Kind auswählen.');return;}
+  const themes=[...new Set(D.items.map(i=>i.theme))].map(n=>{const t=themeOf(L,n);return t?t[3]:'Thema '+n;});
+  const title=(D.title||'').trim()||themes.join(' / ').slice(0,120);
+  try{
+   const [a]=await api('assignments',{method:'POST',prefer:'return=representation',body:{class_id:c.id,title,due_date:D.due||null,student_ids:ids}});
+   await api('assignment_items',{method:'POST',body:D.items.map((i,k)=>({assignment_id:a.id,position:k,theme:i.theme,level:i.level,game:i.game}))});
+   DRAFT=null;viewClass(c.id,'tasks');
+  }catch(err){msg(m,err.message);}
+ });
  el.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>busy(b,async()=>{
   if(!confirm('Aufgabe löschen? Bereits erreichte Ergebnisse bleiben als freie Übung erhalten.'))return;
   try{await api('assignments?id=eq.'+b.dataset.del,{method:'DELETE'});viewClass(c.id,'tasks');}catch(err){msg(m,err.message);}
@@ -290,20 +337,20 @@ function tabTasks(){
 function tabOverview(){
  const {st,as,rs,c}=C,el=$('tab');
  if(!st.length){el.innerHTML='<p class="muted">Noch keine Schüler:innen in dieser Klasse.</p>';return;}
- const best={},last={},count={};
- rs.forEach(r=>{const p=r.score/r.max_score;count[r.student_id]=(count[r.student_id]||0)+1;
-  if(!last[r.student_id]||r.created_at>last[r.student_id])last[r.student_id]=r.created_at;
-  if(r.assignment_id){const k=r.student_id+'|'+r.assignment_id;if(best[k]===undefined||p>best[k])best[k]=p;}});
+ const last={},count={};
+ rs.forEach(r=>{count[r.student_id]=(count[r.student_id]||0)+1;if(!last[r.student_id]||r.created_at>last[r.student_id])last[r.student_id]=r.created_at;});
  const A=as.slice().reverse();
- const cell=p=>p===undefined?'<span class="cell n">–</span>':'<span class="cell '+(p>=.8?'g':p>=.5?'m':'b')+'">'+Math.round(p*100)+' %</span>';
+ const pc=p=>'<span class="cell '+(p>=.8?'g':p>=.5?'m':'b')+'">'+Math.round(p*100)+' %</span>';
+ const cell=(s,a)=>{if(a.student_ids&&!a.student_ids.includes(s.id))return '<span class="muted" title="nicht für dieses Kind">·</span>';
+  const x=stuState(s.id,a);if(!x.done)return '<span class="cell n">–</span>';if(x.done<x.n)return '<span class="cell m" title="'+x.done+' von '+x.n+' Übungen">'+x.done+'/'+x.n+'</span>';return pc(x.avg);};
  const ago=d=>{if(!d)return '–';const s=(Date.now()-new Date(d))/1000;return s<3600?'vor '+Math.max(1,Math.round(s/60))+' Min.':s<86400?'vor '+Math.round(s/3600)+' Std.':'vor '+Math.round(s/86400)+' Tagen';};
- el.innerHTML='<div class="card"><div class="scroll"><table><thead><tr><th>Platz</th><th>Notiz</th>'+A.map((a,i)=>'<th class="c" title="'+esc(a.title)+'">A'+(i+1)+'</th>').join('')+'<th class="c">Übungen gesamt</th><th>Zuletzt aktiv</th></tr></thead><tbody>'+
- st.map(s=>'<tr><td>'+s.seat_no+' <span class="muted">'+esc(s.username)+'</span></td><td>'+esc(note(s.id))+'</td>'+A.map(a=>'<td class="c">'+cell(best[s.id+'|'+a.id])+'</td>').join('')+'<td class="c">'+(count[s.id]||0)+'</td><td>'+ago(last[s.id])+'</td></tr>').join('')+
- '</tbody></table></div>'+(A.length?'<div class="muted" style="margin-top:10px">'+A.map((a,i)=>'<div><b>A'+(i+1)+'</b> = '+esc(a.title)+(a.due_date?' (bis '+fmtDate(a.due_date)+')':'')+'</div>').join('')+'</div>':'')+
- '<p class="muted">Angezeigt wird das beste Ergebnis (richtig beim ersten Versuch). Grün ab 80 %, gelb ab 50 %.</p></div><div class="row noprint"><button class="ghost" id="rf" type="button">↻ Aktualisieren</button><button class="ghost" id="csv" type="button">Als Tabelle (CSV) herunterladen</button></div>';
+ el.innerHTML='<div class="card"><div class="scroll"><table><thead><tr><th>Platz</th><th>Stufe</th><th>Notiz</th>'+A.map((a,i)=>'<th class="c" title="'+esc(a.title)+'">A'+(i+1)+'</th>').join('')+'<th class="c">Übungen gesamt</th><th>Zuletzt aktiv</th></tr></thead><tbody>'+
+ st.map(s=>'<tr><td>'+s.seat_no+' <span class="muted">'+esc(s.username)+'</span></td><td>'+(s.grade||'')+'</td><td>'+esc(note(s.id))+'</td>'+A.map(a=>'<td class="c">'+cell(s,a)+'</td>').join('')+'<td class="c">'+(count[s.id]||0)+'</td><td>'+ago(last[s.id])+'</td></tr>').join('')+
+ '</tbody></table></div>'+(A.length?'<div class="muted" style="margin-top:10px">'+A.map((a,i)=>'<div><b>A'+(i+1)+'</b> = '+esc(a.title)+' · '+a.items.length+' Übung'+(a.items.length>1?'en':'')+' · '+esc(targetLabel(a))+(a.due_date?' · bis '+fmtDate(a.due_date):'')+'</div>').join('')+'</div>':'')+
+ '<p class="muted">Prozent = Durchschnitt der besten Ergebnisse (richtig beim ersten Versuch), sobald alle Übungen gemacht sind. „1/3“ = erst 1 von 3 Übungen gemacht. „·“ = Aufgabe gilt nicht für dieses Kind. Grün ab 80 %, gelb ab 50 %.</p></div><div class="row noprint"><button class="ghost" id="rf" type="button">↻ Aktualisieren</button><button class="ghost" id="csv" type="button">Als Tabelle (CSV) herunterladen</button></div>';
  $('rf').onclick=()=>viewClass(c.id,'overview');
  $('csv').onclick=()=>{
-  const rows=[['Platz','Benutzername','Notiz'].concat(A.map(a=>a.title),['Übungen gesamt'])].concat(st.map(s=>[s.seat_no,s.username,note(s.id)].concat(A.map(a=>{const p=best[s.id+'|'+a.id];return p===undefined?'':Math.round(p*100);}),[count[s.id]||0])));
+  const rows=[['Platz','Benutzername','Stufe','Notiz'].concat(A.map(a=>a.title),['Übungen gesamt'])].concat(st.map(s=>[s.seat_no,s.username,s.grade||'',note(s.id)].concat(A.map(a=>{if(a.student_ids&&!a.student_ids.includes(s.id))return '';const x=stuState(s.id,a);return !x.done?'':x.done<x.n?x.done+'/'+x.n:Math.round(x.avg*100);}),[count[s.id]||0])));
   const csv='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(';')).join('\r\n');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=c.name.replace(/[^\w\-]+/g,'_')+'_uebersicht.csv';a.click();
  };
