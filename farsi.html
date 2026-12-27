@@ -346,6 +346,7 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 <div class="wrap" id="app"></div>
 <p class="foot"><a href="./?ziman">🌐 Sprache</a> &nbsp;·&nbsp; <a href="privacy.html">Datenschutz</a></p>
 
+<script src="sinif.js"></script>
 <script>
 const SELF_JS=document.currentScript?document.currentScript.textContent:'';
 /*OVR*/const OVR={};/*OVR-END*/
@@ -2487,6 +2488,8 @@ function adminTheme(n){
 }
 
 /* ---------- boot ---------- */
+/* SINIF: Klassen-Login (sinif.js) */
+if(window.MMK){MMK.setup({lang:'fa',go:function(t,l,g){themeN=+t;level=l;store.set('farsi-theme',themeN);store.set('farsi-level',level);start(g);},themeName:function(n){const t=THEMES[n-1];return t?(t.ku||t.tr||t.fa||t.ar||''):'';}});const h0=home,p0=p1Home,r0=result;const t0=teacher;teacher=function(){t0.apply(this,arguments);const h=document.querySelector('#app .hero');if(h)h.insertAdjacentHTML('afterend','<a href="lehrer.html" style="display:block;text-align:center;text-decoration:none;font-weight:800;padding:14px;border-radius:16px;background:var(--accent);color:#fff">🧑‍🏫 Klassen &amp; Aufgaben verwalten</a>');};home=function(){h0.apply(this,arguments);if(level!=='p1')MMK.mount();};p1Home=function(){p0.apply(this,arguments);MMK.mount();};result=function(){const n=G.items.length,sc=G.score,id=G.id;r0.apply(this,arguments);MMK.done({theme:themeN,level:level,game:id,score:sc,max:n});};}
 (function boot(){
  const jm=/^#join=(\d{6})$/.exec(location.hash||'');if(jm){liveJoin(jm[1]);return;}
  const m=/^#tip-([a-z0-9-]+)$/.exec(location.hash||'');

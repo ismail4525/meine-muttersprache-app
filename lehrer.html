@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Lehrkräfte · Meine Muttersprache</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#B9481A">
+<link rel="icon" href="icons/icon-192.png">
+<style>
+@font-face{font-family:'Baloo 2';font-weight:800;font-display:swap;src:url(fonts/baloo-2-latin-800-normal.woff2) format('woff2')}
+@font-face{font-family:'Baloo 2';font-weight:800;font-display:swap;src:url(fonts/baloo-2-latin-ext-800-normal.woff2) format('woff2');unicode-range:U+0100-02AF}
+@font-face{font-family:'Nunito';font-weight:700;font-display:swap;src:url(fonts/nunito-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Nunito';font-weight:700;font-display:swap;src:url(fonts/nunito-latin-ext-700-normal.woff2) format('woff2');unicode-range:U+0100-02AF}
+@font-face{font-family:'Vazirmatn';font-weight:700;font-display:swap;src:url(fonts/vazirmatn-arabic-700-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+200C-200F,U+FB50-FDFF,U+FE70-FEFF}
+:root{--bg:#EEF2E6;--surface:#FFFFFF;--ink:#22301F;--muted:#56634F;--line:#D5DDCB;--accent:#B9481A;--ok:#2F7A3B;--okbg:#DDF0DA;--warn:#9A5B00;--warnbg:#FBEBC8;--bad:#A3271B;--badbg:#F7DCD7;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#141C16;--surface:#1F2A21;--ink:#EEF2E6;--muted:#A9B6A3;--line:#33422F;--accent:#F08A55;--ok:#8FD39A;--okbg:#20382A;--warn:#F2C26B;--warnbg:#3A3020;--bad:#F2A097;--badbg:#3E2422;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 'Nunito','Vazirmatn','Segoe UI',system-ui,sans-serif}
+main{max-width:880px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) 16px 60px}
+h1,h2{font-family:'Baloo 2','Trebuchet MS',sans-serif;font-weight:800;line-height:1.1;margin:0}
+h1{font-size:clamp(28px,7vw,38px);color:var(--accent)}
+h2{font-size:24px}
+a{color:var(--accent)}
+.top{display:flex;align-items:center;gap:10px;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap}
+.muted,.de{color:var(--muted);font-size:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0}
+.stack{display:flex;flex-direction:column;gap:10px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+label{font-weight:700;font-size:14px;display:flex;flex-direction:column;gap:4px}
+input,select{font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);min-height:44px;width:100%}
+input:focus,select:focus,button:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
+button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:10px 16px;min-height:44px;cursor:pointer;background:var(--accent);color:#fff}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button.sm{min-height:36px;padding:6px 12px;font-size:14px}
+button.danger{background:transparent;color:var(--bad);border:1px solid var(--line)}
+button:disabled{opacity:.5;cursor:default}
+.msg{padding:10px 12px;border-radius:12px;font-size:15px}
+.msg.ok{background:var(--okbg);color:var(--ok)}.msg.err{background:var(--badbg);color:var(--bad)}.msg.info{background:var(--warnbg);color:var(--warn)}
+.list{display:flex;flex-direction:column;gap:8px}
+.item{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;text-align:left;color:var(--ink);width:100%}
+button.item{cursor:pointer}
+.item .grow{flex:1;min-width:0}
+.badge{font-size:12px;font-weight:800;padding:3px 8px;border-radius:99px;background:var(--bg);color:var(--muted);white-space:nowrap}
+.tabs{display:flex;gap:6px;border-bottom:1px solid var(--line);margin:14px 0 6px;overflow-x:auto}
+.tabs button{background:transparent;color:var(--muted);border-radius:12px 12px 0 0;border-bottom:3px solid transparent}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--accent)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:middle}
+th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+td.c,th.c{text-align:center}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:15px;background:var(--bg);padding:2px 6px;border-radius:6px}
+.cell{display:inline-block;min-width:44px;padding:3px 6px;border-radius:8px;font-weight:800;font-size:13px}
+.cell.g{background:var(--okbg);color:var(--ok)}.cell.m{background:var(--warnbg);color:var(--warn)}.cell.b{background:var(--badbg);color:var(--bad)}.cell.n{color:var(--muted)}
+.note-in{min-height:34px;padding:4px 8px;font-size:14px;max-width:180px}
+/* printable cards */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.scard{background:#fff;color:#111;border:2px dashed #999;border-radius:14px;padding:12px;display:flex;gap:12px;align-items:center;break-inside:avoid}
+.scard svg{width:110px;height:110px;flex-shrink:0}
+.scard .t{font-size:12px;color:#555}
+.scard .u{font:800 17px ui-monospace,Menlo,Consolas,monospace;word-break:break-all}
+.scard .nm{margin-top:6px;border-bottom:1px solid #999;height:20px;font-size:11px;color:#777}
+@media print{
+ body{background:#fff}main{max-width:none;padding:0}
+ .noprint{display:none!important}
+ .cards{grid-template-columns:repeat(3,1fr);gap:6mm}
+ .scard{border-color:#666}
+}
+</style>
+</head>
+<body>
+<main id="app" aria-live="polite"><p class="muted">Wird geladen …</p></main>
+<script src="qr.min.js"></script>
+<script>
+'use strict';
+const SB_URL='https://aqjndnbuzaqahhdzerbi.supabase.co';
+const SB_KEY='sb_publishable_JXHmLTynmmiO-TXjoDX1bg_4OqXQXQq';
+const CAT={"ku":{"g":{"newl":["✏️","Neue Buchstaben"],"first":["🔤","Der erste Laut"],"count":["🔢","Zählen"],"pic":["🖼️","Welches Wort?"],"w2p":["👀","Lesen und Bild finden"],"gap":["🔡","Fehlender Buchstabe"],"syl":["🧩","Silben"],"spell":["🧱","Wort bauen"],"order":["🪜","Sätze bauen"],"indef":["1️⃣","ein/eine (-ek)"],"mc":["💬","Sätze"],"kude":["📚","Wortschatz"],"plural":["👥","Plural (-an)"],"gram":["🛠️","Grammatik"],"read":["📄","Lesen"],"deku":["📚","Wortschatz Deutsch → Kurdisch"],"tr":["🌍","Übersetzen"],"gram2":["⚙️","Grammatik II"],"read2":["📰","Leseverstehen"],"conn":["🔗","Konnektoren"],"parts":["🏗️","Textaufbau"],"color":["🎨","Farben"],"num":["🔢","Zahlwörter"],"anto":["↔️","Gegenteile"],"neg":["🚫","Verneinung"],"past":["⏪","Vergangenheit"],"tense":["⏳","Zeitformen"],"deriv":["🧬","Wortbildung"]},"t":[[1,"👋","Silav, betlane û nasîn","Begrüßung, Ferien, Kennenlernen",{"p1":"newl first count","p2":"pic w2p first gap syl spell","p3":"pic w2p gap spell syl order","p4":"w2p gap spell indef mc order","p5":"kude plural mc gram order read","p6":"kude deku gram order read tr","p7":"deku gram gram2 read2 tr conn","p8":"deku gram2 tr read2 conn parts","p9":"deku gram2 tr read2 conn","p10":"deku conn parts read2 tr"}],[2,"🏫","Dibistan","Schule",{"p1":"newl first count","p2":"pic w2p first gap syl spell","p3":"pic w2p gap spell syl order","p4":"w2p gap spell indef mc order","p5":"kude plural mc gram order read","p6":"kude deku gram order read tr","p7":"deku gram gram2 read2 tr conn","p8":"deku gram2 tr read2 conn parts","p9":"deku gram2 tr read2 conn","p10":"deku conn parts read2 tr"}],[3,"🔢","Hejmar û reng","Zahlen und Farben",{"p1":"newl first count","p2":"pic w2p first gap syl spell count","p3":"pic w2p gap spell syl order color","p4":"w2p gap spell mc order color num","p5":"kude mc gram order read","p6":"kude deku gram order read tr","p7":"deku gram gram2 read2 tr conn","p8":"deku gram2 tr read2 conn parts","p9":"deku gram2 tr read2 conn","p10":"deku conn parts read2 tr"}],[4,"🙂","Laş û hestên min","Mein Körper und meine Gefühle",{"p1":"newl first count","p2":"pic w2p first gap syl spell","p3":"pic w2p gap spell syl order","p4":"w2p gap spell indef mc order","p5":"kude plural mc gram order read","p6":"kude deku gram order read tr","p7":"deku gram gram2 read2 tr conn","p8":"deku gram2 tr read2 conn parts","p9":"deku gram2 tr read2 conn","p10":"deku conn parts read2 tr"}],[5,"🍂","Payîz","Herbst",{"p1":"newl first count","p2":"pic w2p first gap syl spell","p3":"pic w2p gap spell syl order color","p4":"w2p gap spell indef mc order color num","p5":"kude plural mc gram order read anto","p6":"kude deku gram order read tr neg","p7":"deku gram gram2 read2 tr conn past","p8":"deku gram2 tr read2 conn parts tense","p9":"deku gram2 tr read2 conn deriv","p10":"deku conn parts read2 tr"}],[6,"👨‍👩‍👧","Malbat û nifş","Familie und Generationen",{"p1":"newl first count","p2":"pic w2p first gap syl spell","p3":"pic w2p gap spell syl order","p4":"w2p gap spell indef mc order","p5":"kude plural mc gram order read","p6":"kude deku gram order read tr","p7":"deku gram gram2 read2 tr conn","p8":"deku gram2 tr read2 conn parts","p9":"deku gram2 tr read2 conn","p10":"deku conn parts read2 tr"}],[7,"⏰","Jiyana rojane","Alltag und Tagesablauf",{"p1":"newl first count","p2":"pic w2p first gap syl spell","p3":"pic w2p gap spell syl order","p4":"w2p gap spell indef mc order","p5":"kude plural mc gram order read","p6":"kude deku gram order read tr","p7":"deku gram gram2 read2 tr conn","p8":"deku gram2 tr read2 conn parts","p9":"deku gram2 tr read2 conn","p10":"deku conn parts read2 tr"}],[8,"🍞","Xwarin û çand","Essen und Kultur",{"p1":"newl first count","p2":"pic w2p first gap syl spell","p3":"pic w2p gap spell syl order","p4":"w2p gap spell indef mc order","p5":"kude plural mc gram order read","p6":"kude deku gram order read tr","p7":"deku gram gram2 read2 tr conn","p8":"deku gram2 tr read2 conn parts","p9":"deku gram2 tr read2 conn","p10":"deku conn parts read2 tr"}],[9,"❄️","Zivistan û cejn","Winter und Feste",{"p1":"newl first count","p2":"pic w2p first gap syl spell","p3":"pic w2p gap spell syl order","p4":"w2p gap spell indef mc order","p5":"kude plural mc gram order read","p6":"kude deku gram order read tr","p7":"deku gram gram2 read2 tr conn","p8":"deku gram2 tr read2 conn parts","p9":"deku gram2 tr read2 conn","p10":"deku conn parts read2 tr"}],[10,"🤝","Hevaltî û hevtemen","Freundschaft und Gleichaltrige",{"p1":"newl first count","p2":"pic w2p first gap syl spell","p3":"pic w2p gap spell syl order","p4":"w2p gap spell indef mc order","p5":"kude plural mc gram order read","p6":"kude deku gram order read tr","p7":"deku gram gram2 read2 tr conn","p8":"deku gram2 tr read2 conn parts","p9":"deku gram2 tr read2 conn","p10":"deku conn parts read2 tr"}],[11,"🦔","Ajal û xweza","Tiere und Natur",{"p1":"newl first count","p2":"pic w2p first gap syl spell","p3":"pic w2p gap spell syl order","p4":"w2p gap spell indef mc order","p5":"kude plural mc gram order read","p6":"kude deku gram order read tr","p7":"deku gram gram2 read2 tr conn","p8":"deku gram2 tr read2 conn parts","p9":"deku gram2 tr read2 conn","p10":"deku conn parts read2 tr"}],[12,"📖","Ziman, alfabe û wêje","Sprache, Alphabet und Literatur",{"p1":"newl first count","p2":"pic w2p first gap syl spell","p3":"pic w2p gap spell syl order","p4":"w2p gap spell indef mc order","p5":"kude plural mc gram order read","p6":"kude deku gram order read tr","p7":"deku gram gram2 read2 tr conn","p8":"deku gram2 tr read2 conn parts","p9":"deku gram2 tr read2 conn","p10":"deku conn parts read2 tr"}],[13,"🏙️","Bajar, gund û trafîk","Stadt, Dorf und Verkehr",{"p1":"newl first count","p2":"pic w2p first gap syl spell","p3":"pic w2p gap spell syl order","p4":"w2p gap spell indef mc order","p5":"kude plural mc gram order read","p6":"kude deku gram order read tr","p7":"deku gram gram2 read2 tr conn","p8":"deku gram2 tr read2 conn parts","p9":"deku gram2 tr read2 conn","p10":"deku conn parts read2 tr"}],[14,"🔥","Newroz","Das kurdische Neujahrsfest",{"p1":"newl first count","p2":"pic w2p first gap syl spell","p3":"pic w2p gap spell syl order","p4":"w2p gap spell indef mc order","p5":"kude plural mc gram order read","p6":"kude deku gram order read tr","p7":"deku gram gram2 read2 tr conn","p8":"deku gram2 tr read2 conn parts","p9":"deku gram2 tr read2 conn","p10":"deku conn parts read2 tr"}],[15,"🌷","Bihar û hawirdor","Frühling und Umwelt",{"p1":"newl first count","p2":"pic w2p first gap syl spell","p3":"pic w2p gap spell syl order","p4":"w2p gap spell indef mc order","p5":"kude plural mc gram order read","p6":"kude deku gram order read tr","p7":"deku gram gram2 read2 tr conn","p8":"deku gram2 tr read2 conn parts","p9":"deku gram2 tr read2 conn","p10":"deku conn parts read2 tr"}],[16,"⛰️","Kurdistan: herêm û erdnîgarî","Regionen und Geografie",{"p1":"newl first count","p2":"pic w2p first gap syl spell","p3":"pic w2p gap spell syl order","p4":"w2p gap spell indef mc order","p5":"kude plural mc gram order read","p6":"kude deku gram order read tr","p7":"deku gram gram2 read2 tr conn","p8":"deku gram2 tr read2 conn parts","p9":"deku gram2 tr read2 conn","p10":"deku conn parts read2 tr"}],[17,"🎵","Medya, teknolojî û muzîk","Medien, Technik und Musik",{"p1":"first count","p2":"pic w2p first gap syl spell","p3":"pic w2p gap spell syl order","p4":"w2p gap spell indef mc order","p5":"kude plural mc gram order read","p6":"kude deku gram order read tr","p7":"deku gram gram2 read2 tr conn","p8":"deku gram2 tr read2 conn parts","p9":"deku gram2 tr read2 conn","p10":"deku conn parts read2 tr"}],[18,"⚖️","Maf","Kinderrechte",{"p1":"first count","p2":"pic w2p first gap syl spell","p3":"pic w2p gap spell syl order","p4":"w2p gap spell indef mc order","p5":"kude plural mc gram order read","p6":"kude deku gram order read tr","p7":"deku gram gram2 read2 tr conn","p8":"deku gram2 tr read2 conn parts","p9":"deku gram2 tr read2 conn","p10":"deku conn parts read2 tr"}],[19,"👩‍🔧","Pîşe û pêşeroj","Berufe und Zukunft",{"p1":"first count","p2":"pic w2p first gap syl spell","p3":"pic w2p gap spell syl order","p4":"w2p gap spell indef mc order","p5":"kude plural mc gram order read","p6":"kude deku gram order read tr","p7":"deku gram gram2 read2 tr conn","p8":"deku gram2 tr read2 conn parts","p9":"deku gram2 tr read2 conn","p10":"deku conn parts read2 tr"}],[20,"🧳","Koçberî û nasname","Migration und Identität",{"p1":"first count","p2":"pic w2p first gap syl spell","p3":"pic w2p gap spell syl order","p4":"w2p gap spell indef mc order","p5":"kude plural mc gram order read","p6":"kude deku gram order read tr","p7":"deku gram gram2 read2 tr conn","p8":"deku gram2 tr read2 conn parts","p9":"deku gram2 tr read2 conn","p10":"deku conn parts read2 tr"}],[21,"☀️","Havîn, rêwîtî û dawiya salê","Sommer, Reisen, Schuljahresende",{"p1":"first count","p2":"pic w2p first gap syl spell","p3":"pic w2p gap spell syl order","p4":"w2p gap spell indef mc order","p5":"kude plural mc gram order read","p6":"kude deku gram order read tr","p7":"deku gram gram2 read2 tr conn","p8":"deku gram2 tr read2 conn parts","p9":"deku gram2 tr read2 conn","p10":"deku conn parts read2 tr"}]]},"tr":{"g":{"newl":["✏️","Neue Buchstaben"],"first":["🔤","Der erste Laut"],"count":["🔢","Zählen"],"pic":["🖼️","Welches Wort?"],"w2p":["👀","Lesen und Bild finden"],"gap":["🔡","Fehlender Buchstabe"],"syl":["🧩","Silben"],"spell":["🧱","Wort bauen"],"order":["🪜","Sätze bauen"],"indef":["1️⃣","Ortsendung -de/-da"],"mc":["💬","Sätze"],"kude":["📚","Wortschatz"],"plural":["👥","Plural (-ler/-lar)"],"gram":["🛠️","Grammatik"],"read":["📄","Lesen"],"deku":["📚","Wortschatz Deutsch → Türkisch"],"tr":["🌍","Übersetzen"],"gram2":["⚙️","Grammatik II"],"read2":["📰","Leseverstehen"],"conn":["🔗","Konnektoren"],"parts":["🏗️","Textaufbau"],"color":["🎨","Farben"],"num":["🔢","Zahlwörter"],"anto":["↔️","Gegenteile"],"neg":["🚫","Verneinung"],"past":["⏪","Vergangenheit"],"tense":["⏳","Zeitformen"],"deriv":["🧬","Wortbildung"]},"t":[[1,"👋","Merhaba, tatil ve tanışma","Begrüßung, Ferien, Kennenlernen",{"p1":"newl first count","p2":"pic w2p first gap syl spell","p3":"pic w2p gap spell syl order","p4":"w2p gap spell indef mc order","p5":"kude plural mc gram order read","p6":"kude deku gram order read tr","p7":"deku gram gram2 read2 tr conn","p8":"deku gram2 tr read2 conn parts","p9":"deku gram2 tr read2 conn","p10":"deku conn parts read2 tr"}],[2,"🏫","Okul","Schule",{"p1":"newl first count","p2":"pic w2p first gap syl spell","p3":"pic w2p gap spell syl order","p4":"w2p gap spell indef mc order","p5":"kude plural mc gram order read","p6":"kude deku gram order read tr","p7":"deku gram gram2 read2 tr conn","p8":"deku gram2 tr read2 conn parts","p9":"deku gram2 tr read2 conn","p10":"deku conn parts read2 tr"}],[3,"🙂","Ben, vücudum ve duygularım","Ich, Körper, Gefühle",{"p1":"newl first count","p2":"pic w2p first gap syl spell","p3":"pic w2p gap spell syl order","p4":"w2p gap spell indef mc order","p5":"kude plural mc gram order read","p6":"kude deku gram order read tr","p7":"deku gram gram2 read2 tr conn","p8":"deku gram2 tr read2 conn parts","p9":"deku gram2 tr read2 conn","p10":"deku conn parts read2 tr"}],[4,"🍂","Sonbahar","Herbst",{"p1":"newl first count","p2":"pic w2p first gap syl spell","p3":"pic w2p gap spell syl order color","p4":"w2p gap spell indef mc order color num","p5":"kude plural mc gram order read anto","p6":"kude deku gram order read tr neg","p7":"deku gram gram2 read2 tr conn past","p8":"deku gram2 tr read2 conn parts tense","p9":"deku gram2 tr read2 conn deriv","p10":"deku conn parts read2 tr"}],[5,"👨‍👩‍👧","Aile ve kuşaklar","Familie und Generationen",{"p1":"newl first count","p2":"pic w2p first gap syl spell","p3":"pic w2p gap spell syl order","p4":"w2p gap spell indef mc order","p5":"kude plural mc gram order read","p6":"kude deku gram order read tr","p7":"deku gram gram2 read2 tr conn","p8":"deku gram2 tr read2 conn parts","p9":"deku gram2 tr read2 conn","p10":"deku conn parts read2 tr"}],[6,"⏰","Günlük yaşam","Alltag und Tagesablauf",{"p1":"newl first count","p2":"pic w2p first gap syl spell","p3":"pic w2p gap spell syl order","p4":"w2p gap spell indef mc order","p5":"kude plural mc gram order read","p6":"kude deku gram order read tr","p7":"deku gram gram2 read2 tr conn","p8":"deku gram2 tr read2 conn parts","p9":"deku gram2 tr read2 conn","p10":"deku conn parts read2 tr"}],[7,"🍞","Yemek ve kültür","Essen und Kultur",{"p1":"newl first count","p2":"pic w2p first gap syl spell","p3":"pic w2p gap spell syl order","p4":"w2p gap spell indef mc order","p5":"kude plural mc gram order read","p6":"kude deku gram order read tr","p7":"deku gram gram2 read2 tr conn","p8":"deku gram2 tr read2 conn parts","p9":"deku gram2 tr read2 conn","p10":"deku conn parts read2 tr"}],[8,"❄️","Kış ve bayramlar","Winter und Feste",{"p1":"newl first count","p2":"pic w2p first gap syl spell","p3":"pic w2p gap spell syl order","p4":"w2p gap spell indef mc order","p5":"kude plural mc gram order read","p6":"kude deku gram order read tr","p7":"deku gram gram2 read2 tr conn","p8":"deku gram2 tr read2 conn parts","p9":"deku gram2 tr read2 conn","p10":"deku conn parts read2 tr"}],[9,"🤝","Arkadaşlık","Freunde und Gleichaltrige",{"p1":"newl first count","p2":"pic w2p first gap syl spell","p3":"pic w2p gap spell syl order","p4":"w2p gap spell indef mc order","p5":"kude plural mc gram order read","p6":"kude deku gram order read tr","p7":"deku gram gram2 read2 tr conn","p8":"deku gram2 tr read2 conn parts","p9":"deku gram2 tr read2 conn","p10":"deku conn parts read2 tr"}],[10,"🦔","Hayvanlar ve doğa","Tiere und Natur",{"p1":"newl first count","p2":"pic w2p first gap syl spell","p3":"pic w2p gap spell syl order","p4":"w2p gap spell indef mc order","p5":"kude plural mc gram order read","p6":"kude deku gram order read tr","p7":"deku gram gram2 read2 tr conn","p8":"deku gram2 tr read2 conn parts","p9":"deku gram2 tr read2 conn","p10":"deku conn parts read2 tr"}],[11,"🎵","Medya, teknoloji ve müzik","Medien, Technik, Musik",{"p1":"newl first count","p2":"pic w2p first gap syl spell","p3":"pic w2p gap spell syl order","p4":"w2p gap spell indef mc order","p5":"kude plural mc gram order read","p6":"kude deku gram order read tr","p7":"deku gram gram2 read2 tr conn","p8":"deku gram2 tr read2 conn parts","p9":"deku gram2 tr read2 conn","p10":"deku conn parts read2 tr"}],[12,"🏙️","Şehir, köy ve trafik","Stadt, Dorf, Verkehr",{"p1":"newl first count","p2":"pic w2p first gap syl spell","p3":"pic w2p gap spell syl order","p4":"w2p gap spell indef mc order","p5":"kude plural mc gram order read","p6":"kude deku gram order read tr","p7":"deku gram gram2 read2 tr conn","p8":"deku gram2 tr read2 conn parts","p9":"deku gram2 tr read2 conn","p10":"deku conn parts read2 tr"}],[13,"🎈","23 Nisan – Çocuk Bayramı","23. April – Kinderfest",{"p1":"newl first count","p2":"pic w2p first gap syl spell","p3":"pic w2p gap spell syl order","p4":"w2p gap spell indef mc order","p5":"kude plural mc gram order read","p6":"kude deku gram order read tr","p7":"deku gram gram2 read2 tr conn","p8":"deku gram2 tr read2 conn parts","p9":"deku gram2 tr read2 conn","p10":"deku conn parts read2 tr"}],[14,"🌷","İlkbahar ve çevre","Frühling und Umwelt",{"p1":"newl first count","p2":"pic w2p first gap syl spell","p3":"pic w2p gap spell syl order","p4":"w2p gap spell indef mc order","p5":"kude plural mc gram order read","p6":"kude deku gram order read tr","p7":"deku gram gram2 read2 tr conn","p8":"deku gram2 tr read2 conn parts","p9":"deku gram2 tr read2 conn","p10":"deku conn parts read2 tr"}],[15,"🗺️","Türkiye: bölgeler ve coğrafya","Türkei: Regionen und Geografie",{"p1":"newl first count","p2":"pic w2p first gap syl spell","p3":"pic w2p gap spell syl order","p4":"w2p gap spell indef mc order","p5":"kude plural mc gram order read","p6":"kude deku gram order read tr","p7":"deku gram gram2 read2 tr conn","p8":"deku gram2 tr read2 conn parts","p9":"deku gram2 tr read2 conn","p10":"deku conn parts read2 tr"}],[16,"📖","Dil, alfabe ve edebiyat","Sprache, Alphabet, Literatur",{"p1":"first count","p2":"pic w2p first gap syl spell","p3":"pic w2p gap spell syl order","p4":"w2p gap spell indef mc order","p5":"kude plural mc gram order read","p6":"kude deku gram order read tr","p7":"deku gram gram2 read2 tr conn","p8":"deku gram2 tr read2 conn parts","p9":"deku gram2 tr read2 conn","p10":"deku conn parts read2 tr"}],[17,"⚖️","Haklar","Rechte",{"p1":"first count","p2":"pic w2p first gap syl spell","p3":"pic w2p gap spell syl order","p4":"w2p gap spell indef mc order","p5":"kude plural mc gram order read","p6":"kude deku gram order read tr","p7":"deku gram gram2 read2 tr conn","p8":"deku gram2 tr read2 conn parts","p9":"deku gram2 tr read2 conn","p10":"deku conn parts read2 tr"}],[18,"👩‍🔧","Meslekler ve gelecek","Berufe und Zukunft",{"p1":"first count","p2":"pic w2p first gap syl spell","p3":"pic w2p gap spell syl order","p4":"w2p gap spell indef mc order","p5":"kude plural mc gram order read","p6":"kude deku gram order read tr","p7":"deku gram gram2 read2 tr conn","p8":"deku gram2 tr read2 conn parts","p9":"deku gram2 tr read2 conn","p10":"deku conn parts read2 tr"}],[19,"🧳","Göç ve kimlik","Migration und Identität",{"p1":"first count","p2":"pic w2p first gap syl spell","p3":"pic w2p gap spell syl order","p4":"w2p gap spell indef mc order","p5":"kude plural mc gram order read","p6":"kude deku gram order read tr","p7":"deku gram gram2 read2 tr conn","p8":"deku gram2 tr read2 conn parts","p9":"deku gram2 tr read2 conn","p10":"deku conn parts read2 tr"}],[20,"☀️","Yaz, seyahat ve yıl sonu","Sommer, Reisen, Jahresabschluss",{"p1":"first count","p2":"pic w2p first gap syl spell","p3":"pic w2p gap spell syl order","p4":"w2p gap spell indef mc order","p5":"kude plural mc gram order read","p6":"kude deku gram order read tr","p7":"deku gram gram2 read2 tr conn","p8":"deku gram2 tr read2 conn parts","p9":"deku gram2 tr read2 conn","p10":"deku conn parts read2 tr"}]]},"fa":{"g":{"newl":["✏️","Neue Buchstaben"],"first":["🔤","Der erste Laut"],"count":["🔢","Zählen"],"pic":["🖼️","Welches Wort?"],"w2p":["👀","Lesen und Bild finden"],"gap":["🔡","Fehlender Buchstabe"],"syl":["🧩","Silben"],"spell":["🧱","Wort bauen"],"order":["🪜","Sätze bauen"],"indef":["1️⃣","ein/eine (-i)"],"mc":["💬","Sätze"],"kude":["📚","Wortschatz"],"plural":["👥","Plural (-hâ)"],"gram":["🛠️","Grammatik"],"read":["📄","Lesen"],"deku":["📚","Wortschatz Deutsch → Persisch"],"tr":["🌍","Übersetzen"],"gram2":["⚙️","Grammatik II"],"read2":["📰","Leseverstehen"],"conn":["🔗","Konnektoren"],"parts":["🏗️","Textaufbau"],"color":["🎨","Farben"],"num":["🔢","Zahlwörter"],"anto":["↔️","Gegenteile"],"neg":["🚫","Verneinung"],"past":["⏪","Vergangenheit"],"tense":["⏳","Zeitformen"],"deriv":["🧬","Wortbildung"]},"t":[[1,"👋","سلام، تعطیلات و آشنایی","Begrüßung, Ferien, Kennenlernen",{"p1":"newl first count","p2":"pic w2p first gap syl spell","p3":"pic w2p gap spell syl order","p4":"w2p gap spell indef mc order","p5":"kude plural mc gram order read","p6":"kude deku gram order read tr","p7":"deku gram gram2 read2 tr conn","p8":"deku gram2 tr read2 conn parts","p9":"deku gram2 tr read2 conn","p10":"deku conn parts read2 tr"}],[2,"🏫","مدرسه","Schule",{"p1":"newl first count","p2":"pic w2p first gap syl spell","p3":"pic w2p gap spell syl order","p4":"w2p gap spell indef mc order","p5":"kude plural mc gram order read","p6":"kude deku gram order read tr","p7":"deku gram gram2 read2 tr conn","p8":"deku gram2 tr read2 conn parts","p9":"deku gram2 tr read2 conn","p10":"deku conn parts read2 tr"}],[3,"🙂","من، بدنم و احساساتم","Ich, Körper, Gefühle",{"p1":"newl first count","p2":"pic w2p first gap syl spell","p3":"pic w2p gap spell syl order","p4":"w2p gap spell indef mc order","p5":"kude plural mc gram order read","p6":"kude deku gram order read tr","p7":"deku gram gram2 read2 tr conn","p8":"deku gram2 tr read2 conn parts","p9":"deku gram2 tr read2 conn","p10":"deku conn parts read2 tr"}],[4,"🍂","پاییز","Herbst",{"p1":"newl first count","p2":"pic w2p first gap syl spell","p3":"pic w2p gap spell syl order color","p4":"w2p gap spell indef mc order color num","p5":"kude plural mc gram order read anto","p6":"kude deku gram order read tr neg","p7":"deku gram gram2 read2 tr conn past","p8":"deku gram2 tr read2 conn parts tense","p9":"deku gram2 tr read2 conn deriv","p10":"deku conn parts read2 tr"}],[5,"👨‍👩‍👧","خانواده و نسل‌ها","Familie und Generationen",{"p1":"newl first count","p2":"pic w2p first gap syl spell","p3":"pic w2p gap spell syl order","p4":"w2p gap spell indef mc order","p5":"kude plural mc gram order read","p6":"kude deku gram order read tr","p7":"deku gram gram2 read2 tr conn","p8":"deku gram2 tr read2 conn parts","p9":"deku gram2 tr read2 conn","p10":"deku conn parts read2 tr"}],[6,"⏰","زندگی روزمره","Alltag und Tagesablauf",{"p1":"newl first count","p2":"pic w2p first gap syl spell","p3":"pic w2p gap spell syl order","p4":"w2p gap spell indef mc order","p5":"kude plural mc gram order read","p6":"kude deku gram order read tr","p7":"deku gram gram2 read2 tr conn","p8":"deku gram2 tr read2 conn parts","p9":"deku gram2 tr read2 conn","p10":"deku conn parts read2 tr"}],[7,"🍞","غذا و فرهنگ","Essen und Kultur",{"p1":"newl first count","p2":"pic w2p first gap syl spell","p3":"pic w2p gap spell syl order","p4":"w2p gap spell indef mc order","p5":"kude plural mc gram order read","p6":"kude deku gram order read tr","p7":"deku gram gram2 read2 tr conn","p8":"deku gram2 tr read2 conn parts","p9":"deku gram2 tr read2 conn","p10":"deku conn parts read2 tr"}],[8,"❄️","زمستان و شب یلدا","Winter und Feste (Yalda-Nacht)",{"p1":"newl first count","p2":"pic w2p first gap syl spell","p3":"pic w2p gap spell syl order","p4":"w2p gap spell indef mc order","p5":"kude plural mc gram order read","p6":"kude deku gram order read tr","p7":"deku gram gram2 read2 tr conn","p8":"deku gram2 tr read2 conn parts","p9":"deku gram2 tr read2 conn","p10":"deku conn parts read2 tr"}],[9,"🤝","دوستی","Freunde und Gleichaltrige",{"p1":"newl first count","p2":"pic w2p first gap syl spell","p3":"pic w2p gap spell syl order","p4":"w2p gap spell indef mc order","p5":"kude plural mc gram order read","p6":"kude deku gram order read tr","p7":"deku gram gram2 read2 tr conn","p8":"deku gram2 tr read2 conn parts","p9":"deku gram2 tr read2 conn","p10":"deku conn parts read2 tr"}],[10,"🦔","حیوانات و طبیعت","Tiere und Natur",{"p1":"newl first count","p2":"pic w2p first gap syl spell","p3":"pic w2p gap spell syl order","p4":"w2p gap spell indef mc order","p5":"kude plural mc gram order read","p6":"kude deku gram order read tr","p7":"deku gram gram2 read2 tr conn","p8":"deku gram2 tr read2 conn parts","p9":"deku gram2 tr read2 conn","p10":"deku conn parts read2 tr"}],[11,"🎵","رسانه، فناوری و موسیقی","Medien, Technik, Musik",{"p1":"newl first count","p2":"pic w2p first gap syl spell","p3":"pic w2p gap spell syl order","p4":"w2p gap spell indef mc order","p5":"kude plural mc gram order read","p6":"kude deku gram order read tr","p7":"deku gram gram2 read2 tr conn","p8":"deku gram2 tr read2 conn parts","p9":"deku gram2 tr read2 conn","p10":"deku conn parts read2 tr"}],[12,"🏙️","شهر، روستا و رفت‌وآمد","Stadt, Dorf, Verkehr",{"p1":"newl first count","p2":"pic w2p first gap syl spell","p3":"pic w2p gap spell syl order","p4":"w2p gap spell indef mc order","p5":"kude plural mc gram order read","p6":"kude deku gram order read tr","p7":"deku gram gram2 read2 tr conn","p8":"deku gram2 tr read2 conn parts","p9":"deku gram2 tr read2 conn","p10":"deku conn parts read2 tr"}],[13,"🌱","نوروز","Nouruz – persisches Neujahr",{"p1":"newl first count","p2":"pic w2p first gap syl spell","p3":"pic w2p gap spell syl order","p4":"w2p gap spell indef mc order","p5":"kude plural mc gram order read","p6":"kude deku gram order read tr","p7":"deku gram gram2 read2 tr conn","p8":"deku gram2 tr read2 conn parts","p9":"deku gram2 tr read2 conn","p10":"deku conn parts read2 tr"}],[14,"🌷","بهار و محیط زیست","Frühling und Umwelt",{"p1":"newl first count","p2":"pic w2p first gap syl spell","p3":"pic w2p gap spell syl order","p4":"w2p gap spell indef mc order","p5":"kude plural mc gram order read","p6":"kude deku gram order read tr","p7":"deku gram gram2 read2 tr conn","p8":"deku gram2 tr read2 conn parts","p9":"deku gram2 tr read2 conn","p10":"deku conn parts read2 tr"}],[15,"🗺️","ایران: استان‌ها و جغرافیا","Iran: Regionen und Geografie",{"p1":"newl first count","p2":"pic w2p first gap syl spell","p3":"pic w2p gap spell syl order","p4":"w2p gap spell indef mc order","p5":"kude plural mc gram order read","p6":"kude deku gram order read tr","p7":"deku gram gram2 read2 tr conn","p8":"deku gram2 tr read2 conn parts","p9":"deku gram2 tr read2 conn","p10":"deku conn parts read2 tr"}],[16,"📖","زبان، الفبا و ادبیات","Sprache, Alphabet, Literatur",{"p1":"newl first count","p2":"pic w2p first gap syl spell","p3":"pic w2p gap spell syl order","p4":"w2p gap spell indef mc order","p5":"kude plural mc gram order read","p6":"kude deku gram order read tr","p7":"deku gram gram2 read2 tr conn","p8":"deku gram2 tr read2 conn parts","p9":"deku gram2 tr read2 conn","p10":"deku conn parts read2 tr"}],[17,"⚖️","حقوق","Rechte",{"p1":"newl first count","p2":"pic w2p first gap syl spell","p3":"pic w2p gap spell syl order","p4":"w2p gap spell indef mc order","p5":"kude plural mc gram order read","p6":"kude deku gram order read tr","p7":"deku gram gram2 read2 tr conn","p8":"deku gram2 tr read2 conn parts","p9":"deku gram2 tr read2 conn","p10":"deku conn parts read2 tr"}],[18,"👩‍🔧","شغل‌ها و آینده","Berufe und Zukunft",{"p1":"first count","p2":"pic w2p first gap syl spell","p3":"pic w2p gap spell syl order","p4":"w2p gap spell indef mc order","p5":"kude plural mc gram order read","p6":"kude deku gram order read tr","p7":"deku gram gram2 read2 tr conn","p8":"deku gram2 tr read2 conn parts","p9":"deku gram2 tr read2 conn","p10":"deku conn parts read2 tr"}],[19,"🧳","مهاجرت و هویت","Migration und Identität",{"p1":"first count","p2":"pic w2p first gap syl spell","p3":"pic w2p gap spell syl order","p4":"w2p gap spell indef mc order","p5":"kude plural mc gram order read","p6":"kude deku gram order read tr","p7":"deku gram gram2 read2 tr conn","p8":"deku gram2 tr read2 conn parts","p9":"deku gram2 tr read2 conn","p10":"deku conn parts read2 tr"}],[20,"☀️","تابستان، سفر و پایان سال","Sommer, Reisen, Jahresabschluss",{"p1":"first count","p2":"pic w2p first gap syl spell","p3":"pic w2p gap spell syl order","p4":"w2p gap spell indef mc order","p5":"kude plural mc gram order read","p6":"kude deku gram order read tr","p7":"deku gram gram2 read2 tr conn","p8":"deku gram2 tr read2 conn parts","p9":"deku gram2 tr read2 conn","p10":"deku conn parts read2 tr"}]]},"ar":{"g":{"newl":["✏️","Neue Buchstaben"],"first":["🔤","Der erste Laut"],"count":["🔢","Zählen"],"pic":["🖼️","Welches Wort?"],"w2p":["👀","Lesen und Bild finden"],"gap":["🔡","Fehlender Buchstabe"],"syl":["🧩","Silben"],"spell":["🧱","Wort bauen"],"order":["🪜","Sätze bauen"],"indef":["1️⃣","bestimmter Artikel (al-)"],"mc":["💬","Sätze"],"kude":["📚","Wortschatz"],"plural":["👥","Dual (zwei: -ân)"],"gram":["🛠️","Grammatik"],"read":["📄","Lesen"],"deku":["📚","Wortschatz Deutsch → Arabisch"],"tr":["🌍","Übersetzen"],"gram2":["⚙️","Grammatik II"],"read2":["📰","Leseverstehen"],"conn":["🔗","Konnektoren"],"parts":["🏗️","Textaufbau"],"color":["🎨","Farben"],"num":["🔢","Zahlwörter"],"anto":["↔️","Gegenteile"],"neg":["🚫","Verneinung"],"past":["⏪","Vergangenheit"],"tense":["⏳","Zeitformen"],"deriv":["🧬","Wortbildung"]},"t":[[1,"👋","التحية والعطلة والتعارف","Begrüßung, Ferien, Kennenlernen",{"p1":"newl first count","p2":"pic w2p first gap syl spell","p3":"pic w2p gap spell syl order","p4":"w2p gap spell indef mc order","p5":"kude plural mc gram order read","p6":"kude deku gram order read tr","p7":"deku gram gram2 read2 tr conn","p8":"deku gram2 tr read2 conn parts","p9":"deku gram2 tr read2 conn","p10":"deku conn parts read2 tr"}],[2,"🏫","المدرسة","Schule",{"p1":"newl first count","p2":"pic w2p first gap syl spell","p3":"pic w2p gap spell syl order","p4":"w2p gap spell indef mc order","p5":"kude plural mc gram order read","p6":"kude deku gram order read tr","p7":"deku gram gram2 read2 tr conn","p8":"deku gram2 tr read2 conn parts","p9":"deku gram2 tr read2 conn","p10":"deku conn parts read2 tr"}],[3,"🙂","أنا وجسمي ومشاعري","Ich, Körper, Gefühle",{"p1":"newl first count","p2":"pic w2p first gap syl spell","p3":"pic w2p gap spell syl order","p4":"w2p gap spell indef mc order","p5":"kude plural mc gram order read","p6":"kude deku gram order read tr","p7":"deku gram gram2 read2 tr conn","p8":"deku gram2 tr read2 conn parts","p9":"deku gram2 tr read2 conn","p10":"deku conn parts read2 tr"}],[4,"🍂","الخريف","Herbst",{"p1":"newl first count","p2":"pic w2p first gap syl spell","p3":"pic w2p gap spell syl order color","p4":"w2p gap spell indef mc order color num","p5":"kude plural mc gram order read anto","p6":"kude deku gram order read tr neg","p7":"deku gram gram2 read2 tr conn past","p8":"deku gram2 tr read2 conn parts tense","p9":"deku gram2 tr read2 conn deriv","p10":"deku conn parts read2 tr"}],[5,"👨‍👩‍👧","العائلة والأجيال","Familie und Generationen",{"p1":"newl first count","p2":"pic w2p first gap syl spell","p3":"pic w2p gap spell syl order","p4":"w2p gap spell indef mc order","p5":"kude plural mc gram order read","p6":"kude deku gram order read tr","p7":"deku gram gram2 read2 tr conn","p8":"deku gram2 tr read2 conn parts","p9":"deku gram2 tr read2 conn","p10":"deku conn parts read2 tr"}],[6,"⏰","الحياة اليومية","Alltag und Tagesablauf",{"p1":"newl first count","p2":"pic w2p first gap syl spell","p3":"pic w2p gap spell syl order","p4":"w2p gap spell indef mc order","p5":"kude plural mc gram order read","p6":"kude deku gram order read tr","p7":"deku gram gram2 read2 tr conn","p8":"deku gram2 tr read2 conn parts","p9":"deku gram2 tr read2 conn","p10":"deku conn parts read2 tr"}],[7,"🍞","الطعام والثقافة","Essen und Kultur",{"p1":"newl first count","p2":"pic w2p first gap syl spell","p3":"pic w2p gap spell syl order","p4":"w2p gap spell indef mc order","p5":"kude plural mc gram order read","p6":"kude deku gram order read tr","p7":"deku gram gram2 read2 tr conn","p8":"deku gram2 tr read2 conn parts","p9":"deku gram2 tr read2 conn","p10":"deku conn parts read2 tr"}],[8,"❄️","الشتاء والاحتفالات","Winter und Feiern",{"p1":"newl first count","p2":"pic w2p first gap syl spell","p3":"pic w2p gap spell syl order","p4":"w2p gap spell indef mc order","p5":"kude plural mc gram order read","p6":"kude deku gram order read tr","p7":"deku gram gram2 read2 tr conn","p8":"deku gram2 tr read2 conn parts","p9":"deku gram2 tr read2 conn","p10":"deku conn parts read2 tr"}],[9,"🤝","الصداقة","Freunde und Gleichaltrige",{"p1":"newl first count","p2":"pic w2p first gap syl spell","p3":"pic w2p gap spell syl order","p4":"w2p gap spell indef mc order","p5":"kude plural mc gram order read","p6":"kude deku gram order read tr","p7":"deku gram gram2 read2 tr conn","p8":"deku gram2 tr read2 conn parts","p9":"deku gram2 tr read2 conn","p10":"deku conn parts read2 tr"}],[10,"🦔","الحيوانات والطبيعة","Tiere und Natur",{"p1":"newl first count","p2":"pic w2p first gap syl spell","p3":"pic w2p gap spell syl order","p4":"w2p gap spell indef mc order","p5":"kude plural mc gram order read","p6":"kude deku gram order read tr","p7":"deku gram gram2 read2 tr conn","p8":"deku gram2 tr read2 conn parts","p9":"deku gram2 tr read2 conn","p10":"deku conn parts read2 tr"}],[11,"🎵","الإعلام والتكنولوجيا والموسيقى","Medien, Technik, Musik",{"p1":"newl first count","p2":"pic w2p first gap syl spell","p3":"pic w2p gap spell syl order","p4":"w2p gap spell indef mc order","p5":"kude plural mc gram order read","p6":"kude deku gram order read tr","p7":"deku gram gram2 read2 tr conn","p8":"deku gram2 tr read2 conn parts","p9":"deku gram2 tr read2 conn","p10":"deku conn parts read2 tr"}],[12,"🏙️","المدينة والقرية والمرور","Stadt, Dorf, Verkehr",{"p1":"newl first count","p2":"pic w2p first gap syl spell","p3":"pic w2p gap spell syl order","p4":"w2p gap spell indef mc order","p5":"kude plural mc gram order read","p6":"kude deku gram order read tr","p7":"deku gram gram2 read2 tr conn","p8":"deku gram2 tr read2 conn parts","p9":"deku gram2 tr read2 conn","p10":"deku conn parts read2 tr"}],[13,"🌙","الأعياد والتقاليد","Feste und Traditionen in der arabischen Welt",{"p1":"newl first count","p2":"pic w2p first gap syl spell","p3":"pic w2p gap spell syl order","p4":"w2p gap spell indef mc order","p5":"kude plural mc gram order read","p6":"kude deku gram order read tr","p7":"deku gram gram2 read2 tr conn","p8":"deku gram2 tr read2 conn parts","p9":"deku gram2 tr read2 conn","p10":"deku conn parts read2 tr"}],[14,"🌷","الربيع والبيئة","Frühling und Umwelt",{"p1":"newl first count","p2":"pic w2p first gap syl spell","p3":"pic w2p gap spell syl order","p4":"w2p gap spell indef mc order","p5":"kude plural mc gram order read","p6":"kude deku gram order read tr","p7":"deku gram gram2 read2 tr conn","p8":"deku gram2 tr read2 conn parts","p9":"deku gram2 tr read2 conn","p10":"deku conn parts read2 tr"}],[15,"🗺️","العالم العربي: البلدان والجغرافيا","Die arabische Welt: Länder und Geografie",{"p1":"newl first count","p2":"pic w2p first gap syl spell","p3":"pic w2p gap spell syl order","p4":"w2p gap spell indef mc order","p5":"kude plural mc gram order read","p6":"kude deku gram order read tr","p7":"deku gram gram2 read2 tr conn","p8":"deku gram2 tr read2 conn parts","p9":"deku gram2 tr read2 conn","p10":"deku conn parts read2 tr"}],[16,"📖","اللغة والحروف والأدب","Sprache, Alphabet, Literatur",{"p1":"first count","p2":"pic w2p first gap syl spell","p3":"pic w2p gap spell syl order","p4":"w2p gap spell indef mc order","p5":"kude plural mc gram order read","p6":"kude deku gram order read tr","p7":"deku gram gram2 read2 tr conn","p8":"deku gram2 tr read2 conn parts","p9":"deku gram2 tr read2 conn","p10":"deku conn parts read2 tr"}],[17,"⚖️","الحقوق","Rechte",{"p1":"first count","p2":"pic w2p first gap syl spell","p3":"pic w2p gap spell syl order","p4":"w2p gap spell indef mc order","p5":"kude plural mc gram order read","p6":"kude deku gram order read tr","p7":"deku gram gram2 read2 tr conn","p8":"deku gram2 tr read2 conn parts","p9":"deku gram2 tr read2 conn","p10":"deku conn parts read2 tr"}],[18,"👩‍🔧","المهن والمستقبل","Berufe und Zukunft",{"p1":"first count","p2":"pic w2p first gap syl spell","p3":"pic w2p gap spell syl order","p4":"w2p gap spell indef mc order","p5":"kude plural mc gram order read","p6":"kude deku gram order read tr","p7":"deku gram gram2 read2 tr conn","p8":"deku gram2 tr read2 conn parts","p9":"deku gram2 tr read2 conn","p10":"deku conn parts read2 tr"}],[19,"🧳","الهجرة والهوية","Migration und Identität",{"p1":"first count","p2":"pic w2p first gap syl spell","p3":"pic w2p gap spell syl order","p4":"w2p gap spell indef mc order","p5":"kude plural mc gram order read","p6":"kude deku gram order read tr","p7":"deku gram gram2 read2 tr conn","p8":"deku gram2 tr read2 conn parts","p9":"deku gram2 tr read2 conn","p10":"deku conn parts read2 tr"}],[20,"☀️","الصيف والسفر ونهاية السنة","Sommer, Reisen, Jahresabschluss",{"p1":"first count","p2":"pic w2p first gap syl spell","p3":"pic w2p gap spell syl order","p4":"w2p gap spell indef mc order","p5":"kude plural mc gram order read","p6":"kude deku gram order read tr","p7":"deku gram gram2 read2 tr conn","p8":"deku gram2 tr read2 conn parts","p9":"deku gram2 tr read2 conn","p10":"deku conn parts read2 tr"}]]}};
+const LANGS={ku:['Kurdisch (Kurmancî)','kurdi.html'],tr:['Türkisch','turkce.html'],fa:['Persisch','farsi.html'],ar:['Arabisch','arabi.html']};
+const LEVELS=['p1','p2','p3','p4','p5','p6','p7','p8','p9','p10'];
+const app=document.getElementById('app');
+const esc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}},del(k){try{localStorage.removeItem(k);}catch(e){}}};
+
+/* ---------- Supabase (ohne Bibliothek) ---------- */
+const SK='mm-teacher-session';
+let S=store.get(SK,null);
+function saveSession(d){S={access_token:d.access_token,refresh_token:d.refresh_token,expires_at:d.expires_at||Math.floor(Date.now()/1000)+(d.expires_in||3600),email:(d.user&&d.user.email)||(S&&S.email)||''};store.set(SK,S);}
+function errText(j,status){
+ const m=(j&&(j.msg||j.message||j.error_description||j.error))||('Fehler '+status);
+ const map={'Invalid login credentials':'E-Mail oder Passwort ist falsch.','Email not confirmed':'Bitte bestätige zuerst deine E-Mail-Adresse (Link in der E-Mail).','User already registered':'Diese E-Mail ist schon registriert. Bitte melde dich an.'};
+ if(/rate limit/i.test(m))return 'Zu viele Versuche. Bitte warte ein paar Minuten.';
+ if(/Password should be/i.test(m))return 'Das Passwort ist zu kurz (mindestens 8 Zeichen).';
+ return map[m]||m;
+}
+async function authCall(path,body,method){
+ const r=await fetch(SB_URL+'/auth/v1/'+path,{method:method||'POST',headers:Object.assign({'apikey':SB_KEY,'Content-Type':'application/json'},S&&method==='PUT'?{'Authorization':'Bearer '+S.access_token}:{}),body:JSON.stringify(body)});
+ const j=await r.json().catch(()=>({}));
+ if(!r.ok)throw new Error(errText(j,r.status));
+ return j;
+}
+async function freshToken(){
+ if(!S)throw new Error('Nicht angemeldet');
+ if(S.expires_at-60>Date.now()/1000)return S.access_token;
+ try{const d=await authCall('token?grant_type=refresh_token',{refresh_token:S.refresh_token});saveSession(d);return S.access_token;}
+ catch(e){logout(true);throw new Error('Bitte melde dich neu an.');}
+}
+async function api(path,opt){
+ opt=opt||{};
+ const tok=await freshToken();
+ const h={'apikey':SB_KEY,'Authorization':'Bearer '+tok,'Content-Type':'application/json'};
+ if(opt.prefer)h['Prefer']=opt.prefer;
+ const r=await fetch(SB_URL+'/rest/v1/'+path,{method:opt.method||'GET',headers:h,body:opt.body?JSON.stringify(opt.body):undefined});
+ if(r.status===204)return null;
+ const j=await r.json().catch(()=>null);
+ if(!r.ok){const m=(j&&(j.message||j.hint))||('Fehler '+r.status);throw new Error(/max 60/.test(m)?'Höchstens 60 Schüler:innen pro Klasse.':m);}
+ return j;
+}
+const rpc=(fn,args)=>api('rpc/'+fn,{method:'POST',body:args||{}});
+function logout(silent){
+ if(S&&!silent){fetch(SB_URL+'/auth/v1/logout',{method:'POST',headers:{'apikey':SB_KEY,'Authorization':'Bearer '+S.access_token}}).catch(()=>{});}
+ S=null;store.del(SK);if(!silent)viewLogin();
+}
+
+/* ---------- Helfer ---------- */
+function msg(el,text,kind){el.innerHTML=text?'<div class="msg '+(kind||'err')+'">'+esc(text)+'</div>':'';}
+async function busy(btn,fn){btn.disabled=true;try{await fn();}finally{btn.disabled=false;}}
+function themeOf(lang,n){return (CAT[lang]&&CAT[lang].t.find(t=>t[0]===+n))||null;}
+function gameName(lang,id){const g=CAT[lang]&&CAT[lang].g[id];return g?g[0]+' '+g[1]:id;}
+function taskLabel(a,lang){const t=themeOf(lang,a.theme);return (t?t[0]+'. '+t[3]:'Thema '+a.theme)+' · Klasse '+String(a.level||'').replace('p','')+' · '+gameName(lang,a.game);}
+function note(id){return store.get('mm-note-'+id,'');}
+function fmtDate(d){if(!d)return '';const x=new Date(d+'T12:00:00');return x.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric'});}
+function header(title,back){
+ return '<div class="top noprint"><div>'+(back?'<button class="ghost sm" id="back" type="button">← Zurück</button> ':'')+'</div><div class="row"><span class="muted">'+esc(S&&S.email||'')+'</span><button class="ghost sm" id="logout" type="button">Abmelden</button></div></div>'+
+ '<h1>'+esc(title)+'</h1>';
+}
+function wireHeader(back){const l=$('logout');if(l)l.onclick=()=>logout();const b=$('back');if(b&&back)b.onclick=back;}
+
+/* ---------- Anmelden / Registrieren ---------- */
+function viewLogin(mode,info){
+ mode=mode||'login';
+ const reg=mode==='register',forgot=mode==='forgot';
+ app.innerHTML='<div class="top"><a href="index.html?ziman" class="muted">← zur App</a></div>'+
+ '<h1>Bereich für Lehrkräfte</h1><p class="muted">Klassen anlegen, Aufgaben geben und Lernstände sehen. Von Schüler:innen werden <b>keine persönlichen Daten</b> gespeichert – sie bekommen nur einen Zugangscode.</p>'+
+ '<div class="card stack" style="max-width:440px"><h2>'+(reg?'Registrieren':forgot?'Passwort vergessen':'Anmelden')+'</h2>'+
+ '<form id="f" class="stack">'+
+ (reg?'<label>Anzeigename <span class="de">z. B. „Herr Yilmaz“ – nur für dich sichtbar</span><input id="dn" maxlength="80" autocomplete="nickname"></label>':'')+
+ '<label>E-Mail<input id="em" type="email" required autocomplete="email"></label>'+
+ (forgot?'':'<label>Passwort'+(reg?' <span class="de">mindestens 8 Zeichen</span>':'')+'<input id="pw" type="password" required minlength="'+(reg?8:1)+'" autocomplete="'+(reg?'new-password':'current-password')+'"></label>')+
+ '<div id="m">'+(info?'<div class="msg info">'+esc(info)+'</div>':'')+'</div>'+
+ '<button type="submit" id="go">'+(reg?'Konto anlegen':forgot?'Link senden':'Anmelden')+'</button></form>'+
+ '<div class="row">'+(reg||forgot?'<button class="ghost sm" id="toLogin" type="button">Ich habe schon ein Konto</button>':'<button class="ghost sm" id="toReg" type="button">Neu hier? Registrieren</button><button class="ghost sm" id="toForgot" type="button">Passwort vergessen?</button>')+'</div></div>';
+ const m=$('m');
+ if($('toReg'))$('toReg').onclick=()=>viewLogin('register');
+ if($('toForgot'))$('toForgot').onclick=()=>viewLogin('forgot');
+ if($('toLogin'))$('toLogin').onclick=()=>viewLogin('login');
+ $('f').onsubmit=e=>{e.preventDefault();busy($('go'),async()=>{
+  msg(m,'');const em=$('em').value.trim();
+  try{
+   if(forgot){await authCall('recover?redirect_to='+encodeURIComponent(location.origin+location.pathname),{email:em});msg(m,'Wenn es ein Konto gibt, wurde ein Link geschickt. Bitte E-Mail prüfen.','ok');return;}
+   const pw=$('pw').value;
+   if(reg){
+    const dn=$('dn').value.trim();
+    const d=await authCall('signup?redirect_to='+encodeURIComponent(location.origin+location.pathname),{email:em,password:pw,data:{display_name:dn}});
+    if(d.access_token){saveSession(d);await rpc('ensure_teacher',{p_display_name:dn||null});viewClasses();}
+    else viewLogin('login','Fast fertig! Wir haben dir eine E-Mail geschickt. Klicke auf den Link darin und melde dich danach hier an.');
+    return;
+   }
+   const d=await authCall('token?grant_type=password',{email:em,password:pw});
+   saveSession(d);await rpc('ensure_teacher',{p_display_name:(d.user&&d.user.user_metadata&&d.user.user_metadata.display_name)||null});viewClasses();
+  }catch(err){msg(m,err.message);}
+ });};
+}
+function viewNewPassword(){
+ app.innerHTML='<h1>Neues Passwort</h1><div class="card stack" style="max-width:440px"><form id="f" class="stack"><label>Neues Passwort <span class="de">mindestens 8 Zeichen</span><input id="pw" type="password" minlength="8" required autocomplete="new-password"></label><div id="m"></div><button id="go" type="submit">Speichern</button></form></div>';
+ $('f').onsubmit=e=>{e.preventDefault();busy($('go'),async()=>{try{await authCall('user',{password:$('pw').value},'PUT');viewClasses();}catch(err){msg($('m'),err.message);}});};
+}
+
+/* ---------- Klassen ---------- */
+async function viewClasses(){
+ try{history.replaceState(null,'',location.pathname);}catch(e){}
+ app.innerHTML=header('Meine Klassen')+'<div id="m"></div><div class="list" id="cl"><p class="muted">Wird geladen …</p></div>'+
+ '<div class="card stack"><h2>Neue Klasse</h2><form id="f" class="stack"><div class="row" style="align-items:flex-end">'+
+ '<label style="flex:2;min-width:180px">Name der Klasse <span class="de">z. B. „HSU Kurdisch Mo 1–2“</span><input id="cn" maxlength="80" required></label>'+
+ '<label style="flex:1;min-width:150px">Sprache<select id="cs">'+Object.entries(LANGS).map(([k,v])=>'<option value="'+k+'">'+v[0]+'</option>').join('')+'</select></label>'+
+ '<button id="add" type="submit">Anlegen</button></div></form></div>'+
+ '<p class="muted">Tipp: Lege für jede Gruppe eine eigene Klasse an. Schüler:innen-Codes und Aufgaben gehören immer zu einer Klasse.</p>';
+ wireHeader();
+ const m=$('m');
+ $('f').onsubmit=e=>{e.preventDefault();busy($('add'),async()=>{
+  try{const r=await api('classes',{method:'POST',prefer:'return=representation',body:{teacher_id:await myId(),name:$('cn').value.trim(),language:$('cs').value}});viewClass(r[0].id);}
+  catch(err){msg(m,err.message);}
+ });};
+ try{
+  const cls=await api('classes?select=id,name,language,created_at,students(count),assignments(count)&order=created_at.asc');
+  $('cl').innerHTML=cls.length?cls.map(c=>'<button class="item" type="button" data-c="'+c.id+'"><span class="grow"><b>'+esc(c.name)+'</b><br><span class="muted">'+LANGS[c.language][0]+'</span></span><span class="badge">'+((c.students[0]||{}).count||0)+' Schüler:innen</span><span class="badge">'+((c.assignments[0]||{}).count||0)+' Aufgaben</span><span aria-hidden="true">›</span></button>').join(''):'<p class="muted">Noch keine Klasse. Lege unten deine erste Klasse an.</p>';
+  app.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>viewClass(b.dataset.c));
+ }catch(err){msg(m,err.message);$('cl').innerHTML='';}
+}
+async function myId(){await freshToken();try{return JSON.parse(atob(S.access_token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).sub;}catch(e){return null;}}
+
+/* ---------- Eine Klasse ---------- */
+let C=null,TAB='students';
+async function viewClass(id,tab){
+ if(tab)TAB=tab;
+ try{history.replaceState(null,'',location.pathname+'#k='+id);}catch(e){}
+ app.innerHTML='<p class="muted">Wird geladen …</p>';
+ try{
+  const [c]=await api('classes?id=eq.'+id+'&select=id,name,language');
+  if(!c){viewClasses();return;}
+  const [st,as]=await Promise.all([
+   api('students?class_id=eq.'+id+'&select=id,username,seat_no,active&order=seat_no.asc'),
+   api('assignments?class_id=eq.'+id+'&select=id,title,theme,game,level,due_date,created_at&order=created_at.desc')]);
+  let rs=[];
+  if(st.length){rs=await api('results?select=student_id,assignment_id,score,max_score,created_at&student_id=in.('+st.map(s=>s.id).join(',')+')&order=created_at.desc&limit=5000');}
+  C={c,st,as,rs};
+ }catch(err){app.innerHTML=header('Klasse',viewClasses)+'<div class="msg err">'+esc(err.message)+'</div>';wireHeader(viewClasses);return;}
+ renderClass();
+}
+function renderClass(){
+ const {c,st,as}=C;
+ app.innerHTML=header(c.name,viewClasses)+'<div class="muted">'+LANGS[c.language][0]+' · '+st.length+' Schüler:innen · '+as.length+' Aufgaben</div>'+
+ '<div class="tabs noprint" role="tablist">'+[['students','Schüler:innen'],['tasks','Aufgaben'],['overview','Übersicht'],['settings','Einstellungen']].map(([k,v])=>'<button role="tab" type="button" data-tab="'+k+'" aria-selected="'+(TAB===k)+'">'+v+'</button>').join('')+'</div><div id="m"></div><div id="tab"></div>';
+ wireHeader(viewClasses);
+ app.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{TAB=b.dataset.tab;renderClass();});
+ ({students:tabStudents,tasks:tabTasks,overview:tabOverview,settings:tabSettings})[TAB]();
+}
+function tabStudents(){
+ const {c,st}=C,el=$('tab'),m=$('m');
+ el.innerHTML='<div class="card stack noprint"><h2>Zugangscodes erstellen</h2><p class="muted" style="margin:0">Jedes Kind bekommt einen Benutzernamen und ein Passwort (oder scannt den QR-Code). Es werden <b>keine Namen</b> gespeichert. Die Passwörter werden <b>nur einmal</b> angezeigt – drucke die Karten gleich aus.</p>'+
+ '<form id="f" class="row" style="align-items:flex-end"><label style="width:140px">Anzahl<input id="n" type="number" min="1" max="40" value="'+(st.length?1:10)+'" required></label><button id="mk" type="submit">Codes erstellen</button></form></div>'+
+ (st.length?'<div class="card"><div class="scroll"><table><thead><tr><th>Platz</th><th>Benutzername</th><th>Notiz <span style="text-transform:none">(nur auf diesem Gerät)</span></th><th></th></tr></thead><tbody>'+
+  st.map(s=>'<tr><td>'+s.seat_no+'</td><td><code>'+esc(s.username)+'</code></td><td><input class="note-in" data-note="'+s.id+'" value="'+esc(note(s.id))+'" maxlength="40" placeholder="z. B. Vorname" aria-label="Notiz für Platz '+s.seat_no+'"></td>'+
+   '<td class="row" style="justify-content:flex-end"><button class="ghost sm" data-reset="'+s.id+'" type="button">Neues Passwort</button><button class="danger sm" data-del="'+s.id+'" type="button">Löschen</button></td></tr>').join('')+
+  '</tbody></table></div><p class="muted">Die Notiz (z. B. ein Vorname) bleibt nur in diesem Browser und wird nicht hochgeladen.</p></div>':'<p class="muted">Noch keine Zugangscodes.</p>');
+ $('f').onsubmit=e=>{e.preventDefault();busy($('mk'),async()=>{
+  try{const rows=await rpc('create_students',{p_class:c.id,p_count:+$('n').value});C.st=C.st.concat(rows.map(r=>({id:r.student_id,username:r.username,seat_no:r.seat_no,active:true})));viewCards(rows);}
+  catch(err){msg(m,err.message);}
+ });};
+ el.querySelectorAll('[data-note]').forEach(i=>i.oninput=()=>store.set('mm-note-'+i.dataset.note,i.value.trim()));
+ el.querySelectorAll('[data-reset]').forEach(b=>b.onclick=()=>busy(b,async()=>{
+  const s=st.find(x=>x.id===b.dataset.reset);
+  if(!confirm('Neues Passwort für Platz '+s.seat_no+' ('+s.username+')? Das alte Passwort funktioniert dann nicht mehr.'))return;
+  try{const pw=await rpc('reset_student_password',{p_student:s.id});viewCards([{seat_no:s.seat_no,username:s.username,password:pw,student_id:s.id}]);}catch(err){msg(m,err.message);}
+ }));
+ el.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>busy(b,async()=>{
+  const s=st.find(x=>x.id===b.dataset.del);
+  if(!confirm('Zugang Platz '+s.seat_no+' ('+s.username+') mit allen Ergebnissen löschen?'))return;
+  try{await api('students?id=eq.'+s.id,{method:'DELETE'});store.del('mm-note-'+s.id);viewClass(c.id);}catch(err){msg(m,err.message);}
+ }));
+}
+function qrSvg(text){const q=qrcode(0,'M');q.addData(text);q.make();return q.createSvgTag({cellSize:4,margin:2,scalable:true});}
+function loginUrl(lang,u,p){return location.origin+location.pathname.replace(/[^/]*$/,'')+LANGS[lang][1]+'#mk='+encodeURIComponent(u)+'~'+encodeURIComponent(p);}
+function viewCards(rows){
+ const {c}=C;
+ app.innerHTML='<div class="top noprint"><button class="ghost sm" id="back" type="button">← Zurück zur Klasse</button><button id="pr" type="button">🖨️ Drucken</button></div>'+
+ '<div class="noprint"><h1>Zugangskarten</h1><div class="msg info" style="margin:10px 0">Die Passwörter werden nur jetzt angezeigt. Bitte drucke die Karten aus (oder speichere sie als PDF), bevor du zurückgehst. Verlorene Karte? Später einfach „Neues Passwort“ wählen.</div></div>'+
+ '<div class="cards">'+rows.map(r=>'<div class="scard">'+qrSvg(loginUrl(c.language,r.username,r.password))+'<div><div class="t">'+esc(c.name)+' · Platz '+r.seat_no+'</div><div class="t">Benutzername</div><div class="u">'+esc(r.username)+'</div><div class="t">Passwort</div><div class="u">'+esc(r.password)+'</div><div class="nm">Name:</div></div></div>').join('')+'</div>'+
+ '<p class="muted noprint">QR-Code mit der Handy-Kamera scannen → die App öffnet sich und meldet das Kind automatisch an. Oder in der App „Klassen-Login“ antippen und Benutzername + Passwort eintippen.</p>';
+ $('pr').onclick=()=>print();
+ $('back').onclick=()=>{if(confirm('Hast du die Karten gedruckt? Die Passwörter werden danach nicht mehr angezeigt.'))viewClass(c.id,'students');};
+}
+function tabTasks(){
+ const {c,as}=C,el=$('tab'),m=$('m'),L=c.language,T=CAT[L].t;
+ el.innerHTML='<div class="card stack noprint"><h2>Neue Aufgabe</h2><form id="f" class="stack">'+
+ '<div class="row"><label style="flex:2;min-width:220px">Thema<select id="th">'+T.map(t=>'<option value="'+t[0]+'">'+t[0]+'. '+esc(t[3])+' · '+esc(t[2])+'</option>').join('')+'</select></label>'+
+ '<label style="flex:1;min-width:110px">Klassenstufe<select id="lv">'+LEVELS.map(l=>'<option value="'+l+'"'+(l==='p3'?' selected':'')+'>Klasse '+l.slice(1)+'</option>').join('')+'</select></label></div>'+
+ '<label>Übung<select id="gm"></select></label>'+
+ '<div class="row"><label style="flex:2;min-width:200px">Titel <span class="de">optional</span><input id="tt" maxlength="120" placeholder="wird automatisch ausgefüllt"></label>'+
+ '<label style="flex:1;min-width:160px">Bis wann? <span class="de">optional</span><input id="dd" type="date"></label></div>'+
+ '<button id="add" type="submit">Aufgabe geben</button></form></div>'+
+ (as.length?'<div class="list">'+as.map(a=>{const done=new Set(C.rs.filter(r=>r.assignment_id===a.id).map(r=>r.student_id)).size;
+  return '<div class="item"><span class="grow"><b>'+esc(a.title)+'</b><br><span class="muted">'+esc(taskLabel(a,L))+(a.due_date?' · bis '+fmtDate(a.due_date):'')+'</span></span><span class="badge">'+done+' / '+C.st.length+' erledigt</span><button class="danger sm" data-del="'+a.id+'" type="button">Löschen</button></div>';}).join('')+'</div>':'<p class="muted">Noch keine Aufgaben.</p>');
+ const fill=()=>{const t=T.find(x=>x[0]===+$('th').value),ids=(t[4][$('lv').value]||'').split(' ').filter(Boolean);
+  $('gm').innerHTML=ids.length?ids.map(id=>'<option value="'+id+'">'+esc(gameName(L,id))+'</option>').join(''):'<option value="">– keine Übung für diese Stufe –</option>';};
+ $('th').onchange=fill;$('lv').onchange=fill;fill();
+ $('f').onsubmit=e=>{e.preventDefault();busy($('add'),async()=>{
+  if(!$('gm').value){msg(m,'Bitte eine Übung wählen.');return;}
+  const t=T.find(x=>x[0]===+$('th').value);
+  const body={class_id:c.id,theme:+$('th').value,level:$('lv').value,game:$('gm').value,title:$('tt').value.trim()||(t[3]+' – '+CAT[L].g[$('gm').value][1]),due_date:$('dd').value||null};
+  try{await api('assignments',{method:'POST',body});viewClass(c.id,'tasks');}catch(err){msg(m,err.message);}
+ });};
+ el.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>busy(b,async()=>{
+  if(!confirm('Aufgabe löschen? Bereits erreichte Ergebnisse bleiben als freie Übung erhalten.'))return;
+  try{await api('assignments?id=eq.'+b.dataset.del,{method:'DELETE'});viewClass(c.id,'tasks');}catch(err){msg(m,err.message);}
+ }));
+}
+function tabOverview(){
+ const {st,as,rs,c}=C,el=$('tab');
+ if(!st.length){el.innerHTML='<p class="muted">Noch keine Schüler:innen in dieser Klasse.</p>';return;}
+ const best={},last={},count={};
+ rs.forEach(r=>{const p=r.score/r.max_score;count[r.student_id]=(count[r.student_id]||0)+1;
+  if(!last[r.student_id]||r.created_at>last[r.student_id])last[r.student_id]=r.created_at;
+  if(r.assignment_id){const k=r.student_id+'|'+r.assignment_id;if(best[k]===undefined||p>best[k])best[k]=p;}});
+ const A=as.slice().reverse();
+ const cell=p=>p===undefined?'<span class="cell n">–</span>':'<span class="cell '+(p>=.8?'g':p>=.5?'m':'b')+'">'+Math.round(p*100)+' %</span>';
+ const ago=d=>{if(!d)return '–';const s=(Date.now()-new Date(d))/1000;return s<3600?'vor '+Math.max(1,Math.round(s/60))+' Min.':s<86400?'vor '+Math.round(s/3600)+' Std.':'vor '+Math.round(s/86400)+' Tagen';};
+ el.innerHTML='<div class="card"><div class="scroll"><table><thead><tr><th>Platz</th><th>Notiz</th>'+A.map((a,i)=>'<th class="c" title="'+esc(a.title)+'">A'+(i+1)+'</th>').join('')+'<th class="c">Übungen gesamt</th><th>Zuletzt aktiv</th></tr></thead><tbody>'+
+ st.map(s=>'<tr><td>'+s.seat_no+' <span class="muted">'+esc(s.username)+'</span></td><td>'+esc(note(s.id))+'</td>'+A.map(a=>'<td class="c">'+cell(best[s.id+'|'+a.id])+'</td>').join('')+'<td class="c">'+(count[s.id]||0)+'</td><td>'+ago(last[s.id])+'</td></tr>').join('')+
+ '</tbody></table></div>'+(A.length?'<div class="muted" style="margin-top:10px">'+A.map((a,i)=>'<div><b>A'+(i+1)+'</b> = '+esc(a.title)+(a.due_date?' (bis '+fmtDate(a.due_date)+')':'')+'</div>').join('')+'</div>':'')+
+ '<p class="muted">Angezeigt wird das beste Ergebnis (richtig beim ersten Versuch). Grün ab 80 %, gelb ab 50 %.</p></div><div class="row noprint"><button class="ghost" id="rf" type="button">↻ Aktualisieren</button><button class="ghost" id="csv" type="button">Als Tabelle (CSV) herunterladen</button></div>';
+ $('rf').onclick=()=>viewClass(c.id,'overview');
+ $('csv').onclick=()=>{
+  const rows=[['Platz','Benutzername','Notiz'].concat(A.map(a=>a.title),['Übungen gesamt'])].concat(st.map(s=>[s.seat_no,s.username,note(s.id)].concat(A.map(a=>{const p=best[s.id+'|'+a.id];return p===undefined?'':Math.round(p*100);}),[count[s.id]||0])));
+  const csv='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(';')).join('\r\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=c.name.replace(/[^\w\-]+/g,'_')+'_uebersicht.csv';a.click();
+ };
+}
+function tabSettings(){
+ const {c}=C,el=$('tab'),m=$('m');
+ el.innerHTML='<div class="card stack"><h2>Klasse umbenennen</h2><form id="f" class="row" style="align-items:flex-end"><label style="flex:1;min-width:200px">Name<input id="cn" maxlength="80" value="'+esc(c.name)+'" required></label><button id="sv" type="submit">Speichern</button></form></div>'+
+ '<div class="card stack"><h2>Klasse löschen</h2><p class="muted" style="margin:0">Löscht die Klasse mit allen Zugangscodes, Aufgaben und Ergebnissen. Das kann nicht rückgängig gemacht werden.</p><div><button class="danger" id="dl" type="button">Klasse endgültig löschen</button></div></div>';
+ $('f').onsubmit=e=>{e.preventDefault();busy($('sv'),async()=>{try{await api('classes?id=eq.'+c.id,{method:'PATCH',body:{name:$('cn').value.trim()}});viewClass(c.id,'settings');}catch(err){msg(m,err.message);}});};
+ $('dl').onclick=()=>busy($('dl'),async()=>{
+  const t=prompt('Zum Bestätigen bitte den Namen der Klasse eingeben:\n'+c.name);
+  if(t===null)return;if(t.trim()!==c.name){msg(m,'Der Name stimmt nicht überein. Nichts wurde gelöscht.','info');return;}
+  try{await api('classes?id=eq.'+c.id,{method:'DELETE'});C.st.forEach(s=>store.del('mm-note-'+s.id));TAB='students';viewClasses();}catch(err){msg(m,err.message);}
+ });
+}
+
+/* ---------- Start ---------- */
+(async function boot(){
+ const h=new URLSearchParams(location.hash.slice(1));
+ if(h.get('access_token')){
+  saveSession({access_token:h.get('access_token'),refresh_token:h.get('refresh_token'),expires_in:+h.get('expires_in')||3600});
+  history.replaceState(null,'',location.pathname);
+  if(h.get('type')==='recovery'){viewNewPassword();return;}
+  try{await rpc('ensure_teacher',{p_display_name:null});}catch(e){}
+  viewClasses();return;
+ }
+ if(h.get('error_description')){history.replaceState(null,'',location.pathname);viewLogin('login',h.get('error_description').replace(/\+/g,' '));return;}
+ const k=/^#k=([0-9a-f-]{36})$/.exec(location.hash);
+ if(S&&k)viewClass(k[1]);else if(S)viewClasses();else viewLogin();
+})();
+</script>
+</body>
+</html>
