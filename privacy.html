@@ -20,10 +20,10 @@ h1{font-size:28px;margin:0 0 4px;color:var(--accent)}h2{font-size:19px;margin:28
 <main>
 <p><a href="./">← Meine Muttersprache</a></p>
 <h1>Datenschutzerklärung</h1>
-<p class="muted">App „Meine Muttersprache“ (Kurdisch, Türkisch, Persisch und Arabisch) · Stand: Dezember 2026</p>
+<p class="muted">App „Meine Muttersprache“ (Kurdisch, Türkisch, Persisch und Arabisch) · Stand: 28. Dezember 2026</p>
 
 <h2>Kurz gesagt</h2>
-<p>Die App sammelt <b>keine personenbezogenen Daten</b>. Es gibt kein Benutzerkonto, keine Anmeldung, keine Werbung, keine Analyse- oder Tracking-Dienste und keine Weitergabe von Daten an Dritte. Einzige Ausnahme ist das freiwillige Klassenquiz (siehe unten).</p>
+<p>Ohne Anmeldung sammelt die App <b>keine personenbezogenen Daten</b>: Lernfortschritt bleibt auf dem Gerät. Es gibt keine Werbung, keine Analyse- oder Tracking-Dienste und keine Weitergabe von Daten an Dritte. Ausnahmen sind zwei freiwillige Funktionen für den Unterricht: der <b>Klassen-Login</b> mit Hausaufgaben und das <b>Klassenquiz</b> (siehe unten). In beiden werden keine Namen von Kindern gespeichert.</p>
 
 <h2>Verantwortlich</h2>
 <p>Ismail Yilmaz<br>E-Mail: <a href="mailto:ismailyilmaz4525@gmail.com">ismailyilmaz4525@gmail.com</a></p>
@@ -39,24 +39,33 @@ h1{font-size:28px;margin:0 0 4px;color:var(--accent)}h2{font-size:19px;margin:28
 <p>Beim Klassenquiz tauschen das Gerät der Lehrkraft und die Geräte der Schülerinnen und Schüler kurze Nachrichten über einen öffentlichen Nachrichten-Vermittlungsdienst (MQTT) aus. Genutzt werden die kostenlosen öffentlichen Server von HiveMQ (broker.hivemq.com) und EMQX (broker.emqx.io). Dabei werden technisch notwendige Verbindungsdaten wie die IP-Adresse verarbeitet (Art. 6 Abs. 1 lit. f DSGVO). Die Server können sich außerhalb der EU befinden.</p>
 <p>Übertragen werden nur der selbst gewählte Spielname, die gewählten Antworten und die Punkte. Nichts davon wird gespeichert; nach dem Quiz sind die Angaben weg. Bitte nur Vornamen oder Spitznamen verwenden. Die Teilnahme ist freiwillig, und alle anderen Teile der App funktionieren ohne diese Verbindung.</p>
 
+<h2>Klassen-Login und Hausaufgaben</h2>
+<p>Lehrkräfte können im Bereich „Für Lehrkräfte“ ein Konto anlegen, Klassen erstellen, Zugangscodes für Kinder erzeugen und Hausaufgaben geben. Die Nutzung ist freiwillig; die App funktioniert ohne Login vollständig.</p>
+<p><b>Gespeicherte Daten der Lehrkraft:</b> E-Mail-Adresse, Passwort (nur verschlüsselt), selbst gewählter Anzeigename, Namen der Klassen und die gegebenen Aufgaben.</p>
+<p><b>Gespeicherte Daten der Kinder:</b> ein zufälliger Zugangscode (z. B. „sor-kew-27“), eine Platznummer, das Passwort nur verschlüsselt, auf Wunsch die Klassenstufe, die Ergebnisse der Übungen (Thema, Übung, Punkte) mit Zeitpunkt sowie technische Anmeldedaten (ein verschlüsselter Anmelde-Schlüssel, Zahl der Fehlversuche). <b>Nicht gespeichert</b> werden Namen, Geburtsdaten, E-Mail-Adressen, Fotos oder Adressen von Kindern. Welcher Code zu welchem Kind gehört, weiß nur die Lehrkraft. Ein Spitzname und ein Profilbild, die ein Kind in der App wählt, sowie Notizen der Lehrkraft zu einem Code bleiben nur auf dem jeweiligen Gerät.</p>
+<p><b>Zweck und Zugriff:</b> Hausaufgaben geben und den Lernstand im Unterricht begleiten. Die Ergebnisse sieht nur die Lehrkraft der Klasse; Kinder sehen nur ihre eigenen Aufgaben und Ergebnisse.</p>
+<p><b>Speicherort:</b> Die Daten liegen bei Supabase (Supabase, Inc., USA) auf Servern in Frankfurt am Main (EU). Die Verbindung ist verschlüsselt. Da Supabase ein US-Unternehmen ist, kann ein Zugriff aus den USA nicht völlig ausgeschlossen werden.</p>
+<p><b>Rechtsgrundlage und Verantwortung:</b> Für die Nutzung im Unterricht ist die Schule verantwortlich. Grundlage ist die Einwilligung der Erziehungsberechtigten (Art. 6 Abs. 1 lit. a DSGVO) oder eine andere von der Schule bestimmte Rechtsgrundlage. Für das Konto der Lehrkraft ist Grundlage die Nutzung des Dienstes (Art. 6 Abs. 1 lit. b DSGVO).</p>
+<p><b>Löschung:</b> Übungsergebnisse werden nach 12 Monaten automatisch gelöscht. Lehrkräfte können Ergebnisse, Zugangscodes, Klassen und ihr ganzes Konto jederzeit selbst löschen; dabei werden alle zugehörigen Daten entfernt. Beim Abmelden wird der Anmelde-Schlüssel auf dem Gerät des Kindes gelöscht.</p>
+
 <h2>Kinder</h2>
-<p>Die App richtet sich an Schülerinnen und Schüler im Herkunftssprachlichen Unterricht (Kurdisch, Türkisch, Persisch, Arabisch), auch unter 13 Jahren. Weil keine personenbezogenen Daten erhoben werden, werden auch von Kindern keine Daten erhoben. Im Klassenquiz wird nur ein selbst gewählter Spielname kurz übertragen und nicht gespeichert.</p>
+<p>Die App richtet sich an Schülerinnen und Schüler im Herkunftssprachlichen Unterricht (Kurdisch, Türkisch, Persisch, Arabisch), auch unter 13 Jahren. Ohne Klassen-Login werden von Kindern keine Daten erhoben. Den Klassen-Login nutzen Kinder nur mit einem Code ihrer Lehrkraft; die Lehrkraft holt dafür vorher die Einwilligung der Eltern ein. Im Klassenquiz wird nur ein selbst gewählter Spielname kurz übertragen und nicht gespeichert.</p>
 
 <h2>Berechtigungen</h2>
 <p>Die App benötigt keine besonderen Berechtigungen (kein Mikrofon, keine Kamera, kein Standort, keine Kontakte).</p>
 
 <h2>Ihre Rechte</h2>
-<p>Sie haben die Rechte nach der DSGVO, insbesondere auf Auskunft, Berichtigung, Löschung und Beschwerde bei einer Datenschutz-Aufsichtsbehörde (in NRW: Landesbeauftragte für Datenschutz und Informationsfreiheit Nordrhein-Westfalen). Bei Fragen schreiben Sie an die oben genannte E-Mail-Adresse.</p>
+<p>Sie haben die Rechte nach der DSGVO, insbesondere auf Auskunft, Berichtigung, Löschung und Beschwerde bei einer Datenschutz-Aufsichtsbehörde (in NRW: Landesbeauftragte für Datenschutz und Informationsfreiheit Nordrhein-Westfalen). Für Daten aus dem Klassen-Login wenden Sie sich am besten zuerst an die Lehrkraft oder die Schule; sie kann Codes und Ergebnisse sofort löschen. Bei Fragen zur App schreiben Sie an die oben genannte E-Mail-Adresse.</p>
 
 <div class="card">
 <h2 style="margin-top:0">Bi kurtî – bi kurdî</h2>
-<p>Ev sepan tu daneyên kesane berhev nake. Hesab, reklam û şopandin tune ne. Stêrk, pere û pêşketina te tenê li ser cîhaza te tên tomarkirin û ji wir dernakevin. Tenê di pêşbirka polê de navê ku tu bi xwe hildibijêrî û bersivên te ji bo lîstikê tên şandin; ew nayên tomarkirin.</p>
+<p>Bê têketin, ev sepan tu daneyên kesane berhev nake. Reklam û şopandin tune ne. Stêrk, pere û pêşketina te li ser cîhaza te dimînin. Heke tu bi koda mamoste têkevî, encamên temrînan ji mamosteyê te re tên şandin; nav, wêne û navnîşan nayên tomarkirin. Encam piştî 12 mehan bixweber tên jêbirin. Di pêşbirka polê de navê ku tu hildibijêrî ji bo lîstikê tê şandin, lê nayê tomarkirin.</p>
 <h2>Kısaca – Türkçe</h2>
-<p>Bu uygulama hiçbir kişisel veri toplamaz. Hesap, reklam veya takip yoktur. Yıldızlar, puanlar ve ilerleme yalnızca cihazın kendisinde saklanır ve dışarı gönderilmez. Yalnızca sınıf yarışmasında kendi seçtiğin oyun adı ve cevapların oyun için gönderilir; bunlar kaydedilmez.</p>
+<p>Girişsiz kullanımda uygulama hiçbir kişisel veri toplamaz. Reklam veya takip yoktur. Yıldızlar, puanlar ve ilerleme cihazda kalır. Öğretmenin verdiği kodla giriş yapılırsa alıştırma sonuçları öğretmene gönderilir; isim, fotoğraf veya adres kaydedilmez. Sonuçlar 12 ay sonra otomatik silinir. Sınıf yarışmasında kendi seçtiğin oyun adı oyun için gönderilir, ama kaydedilmez.</p>
 <h2 dir="rtl">به‌طور خلاصه – فارسی</h2>
-<p dir="rtl">این برنامه هیچ اطلاعات شخصی جمع نمی‌کند. حساب کاربری، تبلیغ یا ردیابی وجود ندارد. ستاره‌ها، سکه‌ها و پیشرفت فقط روی خود دستگاه ذخیره می‌شوند و به جایی فرستاده نمی‌شوند. فقط در مسابقهٔ کلاسی، اسمی که خودت انتخاب می‌کنی و جواب‌هایت برای بازی فرستاده می‌شوند؛ این‌ها ذخیره نمی‌شوند.</p>
+<p dir="rtl">بدون ورود، این برنامه هیچ اطلاعات شخصی جمع نمی‌کند. تبلیغ یا ردیابی وجود ندارد. ستاره‌ها، سکه‌ها و پیشرفت روی دستگاه می‌مانند. اگر با کدِ معلم وارد شوی، نتیجهٔ تمرین‌ها برای معلم فرستاده می‌شود؛ نام، عکس یا نشانی ذخیره نمی‌شود. نتیجه‌ها بعد از ۱۲ ماه خودکار پاک می‌شوند. در مسابقهٔ کلاسی اسمی که انتخاب می‌کنی برای بازی فرستاده می‌شود، اما ذخیره نمی‌شود.</p>
 <h2 dir="rtl">باختصار – العربية</h2>
-<p dir="rtl">هذا التطبيق لا يجمع أي بيانات شخصية. لا يوجد حساب ولا إعلانات ولا تتبع. النجوم والقطع الذهبية والتقدم تُحفظ على الجهاز نفسه فقط ولا تُرسل إلى أي مكان. فقط في مسابقة الصف يُرسل الاسم الذي تختاره بنفسك وأجوبتك من أجل اللعبة، ولا يُحفظ شيء منها.</p>
+<p dir="rtl">بدون تسجيل الدخول لا يجمع هذا التطبيق أي بيانات شخصية. لا إعلانات ولا تتبع. النجوم والقطع الذهبية والتقدم تبقى على الجهاز. عند الدخول بالرمز الذي يعطيه المعلم تُرسل نتائج التمارين إلى المعلم؛ ولا يُحفظ الاسم أو الصور أو العنوان. تُحذف النتائج تلقائياً بعد ١٢ شهراً. في مسابقة الصف يُرسل الاسم الذي تختاره من أجل اللعبة فقط ولا يُحفظ.</p>
 </div>
 </main>
 </body>

@@ -187,9 +187,16 @@ async function viewClasses(){
  '<label style="flex:2;min-width:180px">Name der Klasse <span class="de">z. B. „HSU Kurdisch Mo 1–2“</span><input id="cn" maxlength="80" required></label>'+
  '<label style="flex:1;min-width:150px">Sprache<select id="cs">'+Object.entries(LANGS).map(([k,v])=>'<option value="'+k+'">'+v[0]+'</option>').join('')+'</select></label>'+
  '<button id="add" type="submit">Anlegen</button></div></form></div>'+
- '<p class="muted">Tipp: Lege für jede Gruppe eine eigene Klasse an. Schüler:innen-Codes und Aufgaben gehören immer zu einer Klasse.</p>';
+ '<p class="muted">Tipp: Lege für jede Gruppe eine eigene Klasse an. Schüler:innen-Codes und Aufgaben gehören immer zu einer Klasse.</p>'+
+ '<div class="msg info">Datenschutz: Bitte informiere die Schulleitung und hole vor dem Klassen-Login die Einwilligung der Eltern ein. Ohne Login funktioniert die App für alle Kinder ganz normal.</div>'+
+ '<p style="margin-top:28px"><button class="danger sm" id="delacc" type="button">Mein Konto löschen</button></p>';
  wireHeader();
  const m=$('m');
+ $('delacc').onclick=()=>busy($('delacc'),async()=>{
+  const t=prompt('Dein Konto mit ALLEN Klassen, Zugangscodes und Ergebnissen endgültig löschen?\nZum Bestätigen bitte LÖSCHEN eingeben:');
+  if(t===null)return;if(t.trim().toUpperCase()!=='LÖSCHEN'){msg(m,'Nichts wurde gelöscht.','info');return;}
+  try{await rpc('delete_my_account');logout(true);viewLogin('login','Dein Konto und alle Daten wurden gelöscht.');}catch(err){msg(m,err.message);}
+ });
  $('f').onsubmit=e=>{e.preventDefault();busy($('add'),async()=>{
   try{const r=await api('classes',{method:'POST',prefer:'return=representation',body:{teacher_id:await myId(),name:$('cn').value.trim(),language:$('cs').value}});viewClass(r[0].id);}
   catch(err){msg(m,err.message);}
@@ -358,8 +365,21 @@ function tabOverview(){
 function tabSettings(){
  const {c}=C,el=$('tab'),m=$('m');
  el.innerHTML='<div class="card stack"><h2>Klasse umbenennen</h2><form id="f" class="row" style="align-items:flex-end"><label style="flex:1;min-width:200px">Name<input id="cn" maxlength="80" value="'+esc(c.name)+'" required></label><button id="sv" type="submit">Speichern</button></form></div>'+
+ '<div class="card stack"><h2>Schuljahresende</h2><p class="muted" style="margin:0">Ergebnisse werden ohnehin nach 12 Monaten automatisch gelöscht. Zum Schuljahresende kannst du hier aufräumen.</p>'+
+ '<div class="row"><button class="danger" id="delres" type="button">Alle Ergebnisse löschen</button><button class="danger" id="delst" type="button">Alle Zugangscodes löschen</button></div>'+
+ '<p class="muted" style="margin:0">„Alle Ergebnisse löschen“: Codes und Aufgaben bleiben, die Übersicht ist danach leer.<br>„Alle Zugangscodes löschen“: alle Kinder werden abgemeldet, ihre Ergebnisse werden mitgelöscht. Aufgaben bleiben für das nächste Jahr.</p></div>'+
  '<div class="card stack"><h2>Klasse löschen</h2><p class="muted" style="margin:0">Löscht die Klasse mit allen Zugangscodes, Aufgaben und Ergebnissen. Das kann nicht rückgängig gemacht werden.</p><div><button class="danger" id="dl" type="button">Klasse endgültig löschen</button></div></div>';
  $('f').onsubmit=e=>{e.preventDefault();busy($('sv'),async()=>{try{await api('classes?id=eq.'+c.id,{method:'PATCH',body:{name:$('cn').value.trim()}});viewClass(c.id,'settings');}catch(err){msg(m,err.message);}});};
+ $('delres').onclick=()=>busy($('delres'),async()=>{
+  if(!C.st.length){msg(m,'Keine Schüler:innen in dieser Klasse.','info');return;}
+  if(!confirm('Alle Ergebnisse dieser Klasse endgültig löschen?'))return;
+  try{await api('results?student_id=in.('+C.st.map(s=>s.id).join(',')+')',{method:'DELETE'});C.rs=[];msg(m,'Alle Ergebnisse wurden gelöscht.','ok');}catch(err){msg(m,err.message);}
+ });
+ $('delst').onclick=()=>busy($('delst'),async()=>{
+  if(!C.st.length){msg(m,'Keine Zugangscodes in dieser Klasse.','info');return;}
+  if(!confirm('Alle '+C.st.length+' Zugangscodes mit allen Ergebnissen endgültig löschen? Die Kinder können sich danach nicht mehr anmelden.'))return;
+  try{await api('students?class_id=eq.'+c.id,{method:'DELETE'});C.st.forEach(s=>store.del('mm-note-'+s.id));viewClass(c.id,'settings');}catch(err){msg(m,err.message);}
+ });
  $('dl').onclick=()=>busy($('dl'),async()=>{
   const t=prompt('Zum Bestätigen bitte den Namen der Klasse eingeben:\n'+c.name);
   if(t===null)return;if(t.trim()!==c.name){msg(m,'Der Name stimmt nicht überein. Nichts wurde gelöscht.','info');return;}
